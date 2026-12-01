@@ -1,66 +1,52 @@
-# api.http - Bộ request kiểm thử REST API cho dự án StyleHub (Nhóm 10)
-# Mở bằng VS Code (Extension REST Client) và nhấn "Send Request" trên từng mục.
+# api.http - Bộ request kiểm thử REST API cho SportZone (LTW05 - Nhóm 10)
+# Mở bằng VS Code (Extension REST Client) và nhấn "Send Request".
 
-@goc = http://localhost:8000
+@goc = http://127.0.0.1:8000
 
-### 1. Tìm kiếm sản phẩm hợp lệ (200 OK)
-GET {{goc}}/api/san-pham.php?q=sơ+mi
+### 1. Lấy danh sách sân (có phân trang) -> 200 OK
+GET {{goc}}/api/san
 Accept: application/json
 
-### 2. Xem chi tiết sản phẩm hợp lệ (200 OK)
-GET {{goc}}/api/san-pham.php?id=SH001
+### 2. Tìm kiếm sân không dấu & lọc theo loại sân -> 200 OK
+GET {{goc}}/api/san?q=bong+da&loai_san_id=1
 Accept: application/json
 
-### 3. ID sản phẩm không tồn tại (404 Not Found)
-GET {{goc}}/api/san-pham.php?id=SP999999
+### 3. Xem chi tiết sân hợp lệ -> 200 OK
+GET {{goc}}/api/san/1
 Accept: application/json
 
-### 4. Phương thức DELETE không hỗ trợ (405 Method Not Allowed)
-DELETE {{goc}}/api/san-pham.php?id=SH001
+### 4. Xem chi tiết sân không tồn tại -> 404 Not Found
+GET {{goc}}/api/san/999999
 Accept: application/json
 
-### 5. Xem giỏ hàng hiện tại (200 OK)
-GET {{goc}}/api/gio-hang.php
+### 5. Xem lưới lịch trống của sân theo ngày -> 200 OK
+GET {{goc}}/api/san/1/lich?ngay=2026-12-05
 Accept: application/json
 
-### 6. Thêm hợp lệ vào giỏ hàng (200 OK)
-POST {{goc}}/api/gio-hang.php
+### 6. Xem lịch sai định dạng ngày -> 422 Unprocessable Entity
+GET {{goc}}/api/san/1/lich?ngay=05-12-2026
+Accept: application/json
+
+### 7. Tính giá khung giờ phía máy chủ -> 200 OK
+GET {{goc}}/api/tinh-gia?loai_san_id=1&ngay=2026-12-05&khung_gio_ids[]=12&khung_gio_ids[]=13
+Accept: application/json
+
+### 8. Gọi API ghi đơn đặt sân khi chưa đăng nhập / thiếu CSRF -> 419/401
+POST {{goc}}/api/dat-san
 Content-Type: application/json
+Accept: application/json
 
 {
-    "san_pham_id": "SH001",
-    "so_luong": 1
+    "san_id": 1,
+    "ngay_dat_san": "2026-12-05",
+    "khung_gio_ids": [12, 13],
+    "ghi_chu": "Kiểm thử không có phiên đăng nhập"
 }
 
-### 7. Thân không phải JSON (400 Bad Request)
-POST {{goc}}/api/gio-hang.php
-Content-Type: application/json
+### 9. Gọi API xem đơn của tôi khi chưa đăng nhập -> 401 Unauthorized
+GET {{goc}}/api/dat-san
+Accept: application/json
 
-thân_văn_bản_thường_không_phải_json
-
-### 8. Số lượng âm / không hợp lệ (422 Unprocessable Entity)
-POST {{goc}}/api/gio-hang.php
-Content-Type: application/json
-
-{
-    "san_pham_id": "SH001",
-    "so_luong": -3
-}
-
-### 9. Thêm sản phẩm không tồn tại / Thiếu ID (404 Not Found / 422)
-POST {{goc}}/api/gio-hang.php
-Content-Type: application/json
-
-{
-    "san_pham_id": "SP999999",
-    "so_luong": 1
-}
-
-### 10. Số lượng vượt quá tồn kho CSDL (422 Unprocessable Entity)
-POST {{goc}}/api/gio-hang.php
-Content-Type: application/json
-
-{
-    "san_pham_id": "SH001",
-    "so_luong": 999999
-}
+### 10. Kiểm tra phương thức DELETE không hỗ trợ trên API sân -> 405 Method Not Allowed
+DELETE {{goc}}/api/san/1
+Accept: application/json

@@ -1,4 +1,4 @@
-
+﻿
 -- =====================================================
 -- TAI KHOAN MYSQL QUYEN TOI THIEU
 -- Database: ltweb_nhom10
@@ -26,3 +26,4 @@ SHOW GRANTS FOR 'nhom10_app'@'127.0.0.1';
 -- SELECT, INSERT, UPDATE, DELETE: DUOC PHEP
 -- CREATE, DROP, ALTER: KHONG DUOC PHEP
 -- =====================================================
+
