@@ -12,7 +12,6 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Carbon\Carbon;
 use DomainException;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -28,96 +27,34 @@ class MoMoService
     }
 
     /**
-     * Tạo giao dịch đặt cọc MoMo.
+     * Gửi yêu cầu tạo giao dịch thanh toán đặt cọc thật lên MoMo Sandbox API v2.
      */
     public function taoGiaoDichCoc(DatSan $datSan): array
     {
         if (!$this->daCauHinh()) {
-            throw new DomainException('Chưa cấu hình đầy đủ thông tin MoMo Sandbox.');
+            throw new DomainException('Chưa cấu hình khóa MoMo Sandbox trong tệp .env (MOMO_PARTNER_CODE, MOMO_ACCESS_KEY, MOMO_SECRET_KEY).');
         }
 
-        $endpoint = (string) config('sportzone.momo.endpoint');
-        $redirectUrl = (string) config('sportzone.momo.redirect_url');
-        $ipnUrl = (string) config('sportzone.momo.ipn_url');
-
-        if ($endpoint === '' || $redirectUrl === '' || $ipnUrl === '') {
-            throw new DomainException('Thiếu endpoint, redirect URL hoặc IPN URL của MoMo.');
-        }
-
-        $thanhToan = DB::transaction(function () use ($datSan) {
-            $don = DatSan::whereKey($datSan->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if (!in_array($don->trang_thai, [
-                DatSan::TRANG_THAI_CHO_COC,
-                DatSan::TRANG_THAI_CHO_XAC_NHAN,
-            ], true)) {
-                throw new DomainException('Đơn đặt sân không ở trạng thái cần thanh toán cọc.');
-            }
-
-            $daThanhToan = (int) $don->tien_coc_da_thanh_toan;
-            $tienCoc = (int) $don->tien_coc;
-
-            if ($daThanhToan >= $tienCoc || $tienCoc <= 0) {
-                throw new DomainException('Đơn đặt sân đã thanh toán đủ tiền cọc hoặc số tiền cọc không hợp lệ.');
-            }
-
-            $giaoDichCho = ThanhToan::where('dat_san_id', $don->id)
-                ->where('cong_thanh_toan', ThanhToan::CONG_MOMO)
-                ->where('loai_thanh_toan', ThanhToan::LOAI_DAT_COC)
-                ->where('trang_thai', ThanhToan::TRANG_THAI_KHOI_TAO)
-                ->latest('id')
-                ->first();
-
-            if ($giaoDichCho !== null) {
-                $phanHoi = $giaoDichCho->du_lieu_phan_hoi;
-
-                if (is_array($phanHoi) && !empty($phanHoi['payUrl'])) {
-                    return $giaoDichCho;
-                }
-
-                throw new DomainException(
-                    'Giao dịch MoMo trước đó đang chờ kết quả. Vui lòng kiểm tra trạng thái trước khi tạo giao dịch mới.'
-                );
-            }
-
-            $orderId = $don->ma_don . '_' . now()->format('YmdHis') . strtoupper(Str::random(5));
-            $requestId = 'REQ_' . Str::uuid()->toString();
-
-            return ThanhToan::create([
-                'dat_san_id' => $don->id,
-                'ma_giao_dich' => $orderId,
-                'request_id' => $requestId,
-                'cong_thanh_toan' => ThanhToan::CONG_MOMO,
-                'loai_thanh_toan' => ThanhToan::LOAI_DAT_COC,
-                'so_tien' => $tienCoc - $daThanhToan,
-                'trang_thai' => ThanhToan::TRANG_THAI_KHOI_TAO,
-            ]);
-        });
-
-        $phanHoiCu = $thanhToan->du_lieu_phan_hoi;
-
-        if (is_array($phanHoiCu) && !empty($phanHoiCu['payUrl'])) {
-            return [
-                'thanh_toan' => $thanhToan,
-                'pay_url' => (string) $phanHoiCu['payUrl'],
-                'qr_code_url' => $phanHoiCu['qrCodeUrl'] ?? null,
-            ];
+        if (
+            !in_array($datSan->trang_thai, [DatSan::TRANG_THAI_CHO_COC, DatSan::TRANG_THAI_CHO_XAC_NHAN], true)
+            || (int) $datSan->tien_coc_da_thanh_toan > 0
+        ) {
+            throw new DomainException('Đơn đặt sân này không ở trạng thái cần thanh toán tiền cọc.');
         }
 
         $partnerCode = (string) config('sportzone.momo.partner_code');
         $accessKey = (string) config('sportzone.momo.access_key');
         $secretKey = (string) config('sportzone.momo.secret_key');
+        $endpoint = (string) config('sportzone.momo.endpoint');
+        $redirectUrl = (string) config('sportzone.momo.redirect_url');
+        $ipnUrl = (string) config('sportzone.momo.ipn_url');
 
-        $orderId = $thanhToan->ma_giao_dich;
-        $requestId = $thanhToan->request_id;
-        $amount = (string) (int) $thanhToan->so_tien;
-        $orderInfo = 'Dat coc san the thao SportZone - Don ' . $thanhToan->dat_san_id;
+        $orderId = $datSan->ma_don . '_' . now()->format('His') . strtoupper(Str::random(3));
+        $requestId = 'REQ_' . Str::uuid()->toString();
+        $amount = (string) (int) $datSan->tien_coc;
+        $orderInfo = 'Dat coc san the thao SportZone - Don ' . $datSan->ma_don;
         $requestType = 'payWithMethod';
-        $extraData = base64_encode(json_encode([
-            'dat_san_id' => $thanhToan->dat_san_id,
-        ], JSON_UNESCAPED_UNICODE));
+        $extraData = base64_encode(json_encode(['dat_san_id' => $datSan->id, 'ma_don' => $datSan->ma_don]));
 
         $rawHash = "accessKey={$accessKey}"
             . "&amount={$amount}"
@@ -131,6 +68,16 @@ class MoMoService
             . "&requestType={$requestType}";
 
         $signature = hash_hmac('sha256', $rawHash, $secretKey);
+
+        $thanhToan = ThanhToan::create([
+            'dat_san_id' => $datSan->id,
+            'ma_giao_dich' => $orderId,
+            'request_id' => $requestId,
+            'cong_thanh_toan' => ThanhToan::CONG_MOMO,
+            'loai_thanh_toan' => ThanhToan::LOAI_DAT_COC,
+            'so_tien' => (int) $amount,
+            'trang_thai' => ThanhToan::TRANG_THAI_KHOI_TAO,
+        ]);
 
         $payload = [
             'partnerCode' => $partnerCode,
@@ -148,54 +95,17 @@ class MoMoService
             'signature' => $signature,
         ];
 
-        try {
-            $response = Http::connectTimeout(10)
-                ->timeout(30)
-                ->acceptJson()
-                ->post($endpoint, $payload);
-        } catch (ConnectionException $e) {
-            Log::error('MoMo create connection error', [
-                'orderId' => $orderId,
-                'error' => $e->getMessage(),
-            ]);
-
-            $thanhToan->update([
-                'du_lieu_phan_hoi' => [
-                    'connection_error' => true,
-                    'message' => 'Chưa xác định được kết quả gửi yêu cầu tới MoMo.',
-                ],
-            ]);
-
-            throw new DomainException(
-                'Không nhận được phản hồi từ MoMo. Giao dịch đang được giữ để tránh tạo yêu cầu thanh toán trùng.'
-            );
-        }
-
+        $response = Http::timeout(15)->acceptJson()->post($endpoint, $payload);
         $body = $response->json();
-        Log::warning('MoMo raw response debug', [
-    'http_status' => $response->status(),
-    'content_type' => $response->header('Content-Type'),
-    'body' => $response->body(),
-]);
 
-        if (
-            !$response->successful()
-            || !is_array($body)
-            || (int) ($body['resultCode'] ?? -1) !== 0
-            || empty($body['payUrl'])
-        ) {
+        if (!$response->successful() || !is_array($body) || (int) ($body['resultCode'] ?? -1) !== 0 || empty($body['payUrl'])) {
             $thanhToan->update([
                 'trang_thai' => ThanhToan::TRANG_THAI_THAT_BAI,
-                'du_lieu_phan_hoi' => is_array($body)
-                    ? $body
-                    : ['http_status' => $response->status()],
+                'du_lieu_phan_hoi' => is_array($body) ? $body : ['http_status' => $response->status()],
             ]);
 
-            $message = is_array($body)
-                ? ($body['message'] ?? 'MoMo không chấp nhận yêu cầu.')
-                : 'Phản hồi MoMo không hợp lệ.';
-
-            throw new DomainException('Khởi tạo thanh toán MoMo thất bại: ' . $message);
+            $msg = is_array($body) ? ($body['message'] ?? 'Lỗi kết nối cổng MoMo Sandbox.') : 'Không kết nối được MoMo.';
+            throw new DomainException('Khởi tạo thanh toán MoMo thất bại: ' . $msg);
         }
 
         $thanhToan->update([
@@ -208,11 +118,9 @@ class MoMoService
         ]);
 
         return [
-            'thanh_toan' => $thanhToan->fresh(),
+            'thanh_toan' => $thanhToan,
             'pay_url' => (string) $body['payUrl'],
-            'qr_code_url' => isset($body['qrCodeUrl'])
-                ? (string) $body['qrCodeUrl']
-                : null,
+            'qr_code_url' => isset($body['qrCodeUrl']) ? (string) $body['qrCodeUrl'] : null,
         ];
     }
 
@@ -222,7 +130,6 @@ class MoMoService
             new RendererStyle(220, 2),
             new SvgImageBackEnd()
         );
-
         $writer = new Writer($renderer);
         $svg = $writer->writeString($content);
 
@@ -230,7 +137,7 @@ class MoMoService
     }
 
     /**
-     * Xác thực chữ ký kết quả thanh toán MoMo.
+     * Xác thực chữ ký HMAC-SHA256 từ MoMo Return / IPN Webhook.
      */
     public function xacThucChuKyIpn(array $data): bool
     {
@@ -262,397 +169,152 @@ class MoMoService
     }
 
     /**
-     * Xử lý kết quả Return/IPN.
+     * Xử lý IPN/Callback MoMo an toàn: kiểm tra chữ ký, đối chiếu số tiền, mã giao dịch và chống xử lý lặp.
+     *
+     * @return array{ok: bool, message: string, dat_san_id: int|null}
      */
     public function xuLyKetQuaGiaoDich(array $data): array
     {
         if (!$this->xacThucChuKyIpn($data)) {
-            Log::warning('MoMo invalid signature', [
-                'orderId' => $data['orderId'] ?? null,
-            ]);
+            Log::warning('MoMo IPN invalid signature', ['orderId' => $data['orderId'] ?? null]);
 
-            return [
-                'ok' => false,
-                'message' => 'Chữ ký MoMo không hợp lệ.',
-                'dat_san_id' => null,
-            ];
+            return ['ok' => false, 'message' => 'Chữ ký MoMo không hợp lệ.', 'dat_san_id' => null];
         }
 
         $orderId = (string) ($data['orderId'] ?? '');
         $requestId = (string) ($data['requestId'] ?? '');
         $partnerCode = (string) ($data['partnerCode'] ?? '');
-        $amount = filter_var($data['amount'] ?? null, FILTER_VALIDATE_INT);
-        $resultCode = filter_var($data['resultCode'] ?? null, FILTER_VALIDATE_INT);
+        $amount = (int) ($data['amount'] ?? 0);
+        $resultCode = (int) ($data['resultCode'] ?? -1);
         $transId = (string) ($data['transId'] ?? '');
 
-        if (
-            $orderId === ''
-            || $requestId === ''
-            || $amount === false
-            || $amount <= 0
-            || $resultCode === false
-        ) {
-            return [
-                'ok' => false,
-                'message' => 'Dữ liệu kết quả thanh toán không hợp lệ.',
-                'dat_san_id' => null,
-            ];
-        }
-
         if ($partnerCode !== (string) config('sportzone.momo.partner_code')) {
-            Log::warning('MoMo partnerCode mismatch', [
-                'orderId' => $orderId,
-            ]);
+            Log::warning('MoMo partnerCode mismatch', ['orderId' => $orderId, 'partnerCode' => $partnerCode]);
 
-            return [
-                'ok' => false,
-                'message' => 'PartnerCode không khớp cấu hình.',
-                'dat_san_id' => null,
-            ];
+            return ['ok' => false, 'message' => 'PartnerCode không khớp cấu hình hệ thống.', 'dat_san_id' => null];
         }
 
-        return DB::transaction(function () use (
-            $orderId,
-            $requestId,
-            $amount,
-            $resultCode,
-            $transId,
-            $data
-        ): array {
-            $tt = ThanhToan::where('ma_giao_dich', $orderId)
-                ->lockForUpdate()
-                ->first();
+        return DB::transaction(function () use ($orderId, $requestId, $amount, $resultCode, $transId, $data): array {
+            /** @var ThanhToan|null $tt */
+            $tt = ThanhToan::where('ma_giao_dich', $orderId)->lockForUpdate()->first();
 
             if ($tt === null) {
-                return [
-                    'ok' => false,
-                    'message' => 'Không tìm thấy giao dịch thanh toán.',
-                    'dat_san_id' => null,
-                ];
+                return ['ok' => false, 'message' => 'Không tìm thấy mã giao dịch.', 'dat_san_id' => null];
             }
 
-            if (
-                $tt->cong_thanh_toan !== ThanhToan::CONG_MOMO
-                || $tt->loai_thanh_toan !== ThanhToan::LOAI_DAT_COC
-            ) {
-                return [
-                    'ok' => false,
-                    'message' => 'Giao dịch không thuộc thanh toán đặt cọc MoMo.',
-                    'dat_san_id' => $tt->dat_san_id,
-                ];
-            }
+            if ($tt->request_id !== null && $tt->request_id !== '' && $requestId !== $tt->request_id) {
+                Log::warning('MoMo requestId mismatch', ['orderId' => $orderId, 'expected' => $tt->request_id, 'got' => $requestId]);
 
-            if ($requestId !== $tt->request_id) {
-                Log::warning('MoMo requestId mismatch', [
-                    'orderId' => $orderId,
-                ]);
-
-                return [
-                    'ok' => false,
-                    'message' => 'RequestId không khớp.',
-                    'dat_san_id' => $tt->dat_san_id,
-                ];
+                return ['ok' => false, 'message' => 'Mã requestId giao dịch không khớp.', 'dat_san_id' => $tt->dat_san_id];
             }
 
             if ((int) $tt->so_tien !== $amount) {
-                Log::warning('MoMo amount mismatch', [
-                    'orderId' => $orderId,
-                    'expected' => $tt->so_tien,
-                    'received' => $amount,
-                ]);
+                Log::warning('MoMo amount mismatch', ['orderId' => $orderId, 'expected' => $tt->so_tien, 'got' => $amount]);
 
-                return [
-                    'ok' => false,
-                    'message' => 'Số tiền thanh toán không khớp.',
-                    'dat_san_id' => $tt->dat_san_id,
-                ];
+                return ['ok' => false, 'message' => 'Số tiền giao dịch không khớp.', 'dat_san_id' => $tt->dat_san_id];
             }
 
+            // Idempotency: nếu giao dịch đã xử lý thành công thì bỏ qua không cộng tiền lặp
             if ($tt->trang_thai === ThanhToan::TRANG_THAI_THANH_CONG) {
-                return [
-                    'ok' => true,
-                    'message' => 'Giao dịch đã được ghi nhận trước đó.',
-                    'dat_san_id' => $tt->dat_san_id,
-                ];
+                return ['ok' => true, 'message' => 'Giao dịch đã được ghi nhận trước đó.', 'dat_san_id' => $tt->dat_san_id];
             }
 
-            if ($resultCode !== 0) {
+            $don = DatSan::where('id', $tt->dat_san_id)->lockForUpdate()->firstOrFail();
+
+            if ($resultCode === 0) {
+                $now = Carbon::now('Asia/Ho_Chi_Minh');
                 $tt->update([
-                    'trang_thai' => ThanhToan::TRANG_THAI_THAT_BAI,
+                    'trang_thai' => ThanhToan::TRANG_THAI_THANH_CONG,
+                    'ma_giao_dich_cong' => $transId !== '' ? $transId : null,
+                    'thoi_diem_thanh_toan' => $now,
                     'du_lieu_phan_hoi' => $data,
                 ]);
 
-                return [
-                    'ok' => false,
-                    'message' => 'Thanh toán MoMo thất bại (mã: ' . $resultCode . ').',
-                    'dat_san_id' => $tt->dat_san_id,
-                ];
-            }
-
-            if (!ctype_digit($transId) || (int) $transId <= 0) {
-                return [
-                    'ok' => false,
-                    'message' => 'Mã giao dịch MoMo không hợp lệ.',
-                    'dat_san_id' => $tt->dat_san_id,
-                ];
-            }
-
-            $transIdDaTonTai = ThanhToan::where('ma_giao_dich_cong', $transId)
-                ->where('id', '!=', $tt->id)
-                ->exists();
-
-            if ($transIdDaTonTai) {
-                Log::critical('MoMo duplicate transId', [
-                    'orderId' => $orderId,
-                    'transId' => $transId,
+                $trangThaiCu = $don->trang_thai;
+                $don->update([
+                    'tien_coc_da_thanh_toan' => $don->tien_coc_da_thanh_toan + $amount,
+                    'trang_thai' => in_array($trangThaiCu, [DatSan::TRANG_THAI_CHO_COC, DatSan::TRANG_THAI_CHO_XAC_NHAN], true)
+                        ? DatSan::TRANG_THAI_DA_XAC_NHAN
+                        : $trangThaiCu,
                 ]);
 
-                return [
-                    'ok' => false,
-                    'message' => 'Mã giao dịch MoMo đã được sử dụng.',
-                    'dat_san_id' => $tt->dat_san_id,
-                ];
+                LichSuTrangThaiDatSan::create([
+                    'dat_san_id' => $don->id,
+                    'tu_trang_thai' => $trangThaiCu,
+                    'den_trang_thai' => $don->trang_thai,
+                    'ghi_chu' => 'Thanh toán đặt cọc qua MoMo thành công (transId: ' . $transId . ')',
+                    'created_at' => $now,
+                ]);
+
+                return ['ok' => true, 'message' => 'Thanh toán đặt cọc MoMo thành công.', 'dat_san_id' => $don->id];
             }
 
-            $don = DatSan::whereKey($tt->dat_san_id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $now = Carbon::now('Asia/Ho_Chi_Minh');
-
-            // Ghi nhận giao dịch thực tế để không mất dấu tiền đã thu.
             $tt->update([
-                'trang_thai' => ThanhToan::TRANG_THAI_THANH_CONG,
-                'ma_giao_dich_cong' => $transId,
-                'thoi_diem_thanh_toan' => $now,
+                'trang_thai' => ThanhToan::TRANG_THAI_THAT_BAI,
                 'du_lieu_phan_hoi' => $data,
             ]);
 
-            // Chỉ cộng tiền khi đơn còn ở trạng thái có thể nhận cọc.
-            if (!in_array($don->trang_thai, [
-                DatSan::TRANG_THAI_CHO_COC,
-                DatSan::TRANG_THAI_CHO_XAC_NHAN,
-            ], true)) {
-                Log::critical('MoMo payment succeeded but booking is not payable', [
-                    'dat_san_id' => $don->id,
-                    'orderId' => $orderId,
-                    'transId' => $transId,
-                    'booking_status' => $don->trang_thai,
-                ]);
-
-                return [
-                    'ok' => false,
-                    'message' => 'MoMo đã thu tiền nhưng đơn không còn ở trạng thái nhận cọc. Cần kiểm tra và xử lý giao dịch này.',
-                    'dat_san_id' => $don->id,
-                ];
-            }
-
-            $daCoc = (int) $don->tien_coc_da_thanh_toan;
-            $tienCoc = (int) $don->tien_coc;
-
-            if ($daCoc + $amount > $tienCoc) {
-                Log::critical('MoMo deposit amount exceeds booking deposit', [
-                    'dat_san_id' => $don->id,
-                    'amount' => $amount,
-                    'paid_before' => $daCoc,
-                    'deposit' => $tienCoc,
-                    'transId' => $transId,
-                ]);
-
-                return [
-                    'ok' => false,
-                    'message' => 'Giao dịch đã thu tiền nhưng vượt số tiền cọc còn phải thanh toán. Cần kiểm tra thủ công.',
-                    'dat_san_id' => $don->id,
-                ];
-            }
-
-            $trangThaiCu = $don->trang_thai;
-
-            $don->update([
-                'tien_coc_da_thanh_toan' => $daCoc + $amount,
-                'trang_thai' => DatSan::TRANG_THAI_DA_XAC_NHAN,
-            ]);
-
-            LichSuTrangThaiDatSan::create([
-                'dat_san_id' => $don->id,
-                'tu_trang_thai' => $trangThaiCu,
-                'den_trang_thai' => DatSan::TRANG_THAI_DA_XAC_NHAN,
-                'ghi_chu' => 'Thanh toán đặt cọc MoMo thành công (transId: ' . $transId . ')',
-                'created_at' => $now,
-            ]);
-
-            return [
-                'ok' => true,
-                'message' => 'Thanh toán đặt cọc MoMo thành công.',
-                'dat_san_id' => $don->id,
-            ];
+            return ['ok' => false, 'message' => 'Thanh toán MoMo chưa thành công (mã: ' . $resultCode . ').', 'dat_san_id' => $don->id];
         });
     }
 
     /**
-     * Hoàn tiền MoMo.
-     * orderId và requestId ổn định theo ID hoàn cọc để hỗ trợ retry idempotent.
+     * Gọi API hoàn tiền MoMo Sandbox (khi có mã transId hợp lệ từ cổng MoMo).
      */
     public function hoanTienQuaMoMo(HoanCoc $hoanCoc, int $nguoiXuLyId): HoanCoc
     {
         if (!$this->daCauHinh()) {
-            throw new DomainException('Chưa cấu hình MoMo Sandbox.');
+            throw new DomainException('Chưa cấu hình MoMo Sandbox trong .env.');
         }
 
-        $refundEndpoint = (string) config('sportzone.momo.refund_endpoint');
-
-        if ($refundEndpoint === '') {
-            throw new DomainException('Chưa cấu hình endpoint hoàn tiền MoMo.');
+        $thanhToan = $hoanCoc->thanhToan;
+        if ($thanhToan === null || empty($thanhToan->ma_giao_dich_cong)) {
+            throw new DomainException('Giao dịch gốc chưa có mã transId từ cổng MoMo để hoàn tự động.');
         }
-
-        $duLieu = DB::transaction(function () use ($hoanCoc) {
-            $hoan = HoanCoc::whereKey($hoanCoc->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($hoan->trang_thai === HoanCoc::TRANG_THAI_DA_HOAN_CONG) {
-                return ['da_hoan' => true, 'hoan_coc' => $hoan];
-            }
-
-            if (
-                $hoan->trang_thai !== HoanCoc::TRANG_THAI_CHO
-                || $hoan->phuong_thuc !== HoanCoc::PHUONG_THUC_MOMO
-            ) {
-                throw new DomainException('Yêu cầu hoàn cọc không ở trạng thái chờ hoàn qua MoMo.');
-            }
-
-            if ((int) $hoan->so_tien_hoan < 1000) {
-                throw new DomainException('Số tiền hoàn MoMo tối thiểu là 1.000 đồng.');
-            }
-
-            $thanhToan = ThanhToan::whereKey($hoan->thanh_toan_id)
-                ->lockForUpdate()
-                ->first();
-
-            if (
-                $thanhToan === null
-                || $thanhToan->cong_thanh_toan !== ThanhToan::CONG_MOMO
-                || $thanhToan->loai_thanh_toan !== ThanhToan::LOAI_DAT_COC
-                || $thanhToan->trang_thai !== ThanhToan::TRANG_THAI_THANH_CONG
-                || !ctype_digit((string) $thanhToan->ma_giao_dich_cong)
-            ) {
-                throw new DomainException('Giao dịch cọc gốc không hợp lệ để hoàn tiền MoMo.');
-            }
-
-            if ((int) $hoan->so_tien_hoan > (int) $thanhToan->so_tien) {
-                throw new DomainException('Số tiền hoàn vượt quá số tiền của giao dịch cọc gốc.');
-            }
-
-            $hoan->update([
-                'ma_hoan_tien_cong' => 'REFUND_' . $hoan->id,
-            ]);
-
-            return [
-                'da_hoan' => false,
-                'hoan_coc' => $hoan->fresh(),
-                'thanh_toan' => $thanhToan,
-            ];
-        });
-
-        if ($duLieu['da_hoan']) {
-            return $duLieu['hoan_coc'];
-        }
-
-        $hoan = $duLieu['hoan_coc'];
-        $thanhToan = $duLieu['thanh_toan'];
 
         $partnerCode = (string) config('sportzone.momo.partner_code');
         $accessKey = (string) config('sportzone.momo.access_key');
         $secretKey = (string) config('sportzone.momo.secret_key');
+        $refundEndpoint = (string) config('sportzone.momo.refund_endpoint');
 
-        $orderId = 'REFUND_' . $hoan->id;
-        $requestId = 'REQ_RF_' . $hoan->id;
-        $amount = (int) $hoan->so_tien_hoan;
+        $orderId = 'REFUND_' . $hoanCoc->id . '_' . now()->format('His');
+        $requestId = 'REQ_RF_' . Str::uuid()->toString();
+        $amount = (int) $hoanCoc->so_tien_hoan;
         $transId = (int) $thanhToan->ma_giao_dich_cong;
-        $description = 'Hoan coc don SportZone #' . $hoan->dat_san_id;
+        $description = 'Hoan coc don SportZone #' . $hoanCoc->dat_san_id;
 
-        $rawHash = "accessKey={$accessKey}"
-            . "&amount={$amount}"
-            . "&description={$description}"
-            . "&orderId={$orderId}"
-            . "&partnerCode={$partnerCode}"
-            . "&requestId={$requestId}"
-            . "&transId={$transId}";
-
+        $rawHash = "accessKey={$accessKey}&amount={$amount}&description={$description}&orderId={$orderId}&partnerCode={$partnerCode}&requestId={$requestId}&transId={$transId}";
         $signature = hash_hmac('sha256', $rawHash, $secretKey);
 
-        try {
-            $response = Http::connectTimeout(10)
-                ->timeout(30)
-                ->acceptJson()
-                ->post($refundEndpoint, [
-                    'partnerCode' => $partnerCode,
-                    'orderId' => $orderId,
-                    'requestId' => $requestId,
-                    'amount' => $amount,
-                    'transId' => $transId,
-                    'lang' => 'vi',
-                    'description' => $description,
-                    'signature' => $signature,
-                ]);
-        } catch (ConnectionException $e) {
-            Log::error('MoMo refund connection error', [
-                'hoan_coc_id' => $hoan->id,
-                'orderId' => $orderId,
-                'error' => $e->getMessage(),
-            ]);
-
-            throw new DomainException(
-                'Chưa nhận được kết quả hoàn tiền từ MoMo. Hãy kiểm tra trạng thái trước khi thử lại.'
-            );
-        }
+        $response = Http::timeout(15)->acceptJson()->post($refundEndpoint, [
+            'partnerCode' => $partnerCode,
+            'orderId' => $orderId,
+            'requestId' => $requestId,
+            'amount' => $amount,
+            'transId' => $transId,
+            'lang' => 'vi',
+            'description' => $description,
+            'signature' => $signature,
+        ]);
 
         $body = $response->json();
-
-        if (
-            !$response->successful()
-            || !is_array($body)
-            || (int) ($body['resultCode'] ?? -1) !== 0
-            || (string) ($body['orderId'] ?? '') !== $orderId
-            || (string) ($body['requestId'] ?? '') !== $requestId
-        ) {
-            Log::warning('MoMo refund unsuccessful', [
-                'hoan_coc_id' => $hoan->id,
-                'response' => $body,
-                'http_status' => $response->status(),
-            ]);
-
-            $message = is_array($body)
-                ? ($body['message'] ?? 'MoMo chưa xác nhận hoàn tiền.')
-                : 'Phản hồi MoMo không hợp lệ.';
-
-            throw new DomainException(
-                'Hoàn tiền MoMo chưa thành công hoặc chưa xác định được kết quả: ' . $message
-            );
+        if (!$response->successful() || !is_array($body) || (int) ($body['resultCode'] ?? -1) !== 0) {
+            $msg = is_array($body) ? ($body['message'] ?? 'MoMo từ chối hoàn tiền.') : 'Lỗi kết nối MoMo.';
+            throw new DomainException('Hoàn tiền qua cổng MoMo thất bại: ' . $msg);
         }
 
-        DB::transaction(function () use ($hoan, $nguoiXuLyId, $orderId): void {
-            $banGhi = HoanCoc::whereKey($hoan->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($banGhi->trang_thai === HoanCoc::TRANG_THAI_DA_HOAN_CONG) {
-                return;
-            }
-
-            $banGhi->update([
+        DB::transaction(function () use ($hoanCoc, $orderId, $nguoiXuLyId): void {
+            $hoanCoc->update([
                 'trang_thai' => HoanCoc::TRANG_THAI_DA_HOAN_CONG,
                 'ma_hoan_tien_cong' => $orderId,
                 'nguoi_xu_ly_id' => $nguoiXuLyId,
                 'thoi_diem_hoan' => Carbon::now('Asia/Ho_Chi_Minh'),
             ]);
-
-            DatSan::whereKey($banGhi->dat_san_id)
-                ->update([
-                    'trang_thai_hoan_coc' => DatSan::HOAN_COC_DA_HOAN,
-                ]);
+            $hoanCoc->datSan->update([
+                'trang_thai_hoan_coc' => DatSan::HOAN_COC_DA_HOAN,
+            ]);
         });
 
-        return $hoan->fresh();
+        return $hoanCoc->fresh();
     }
 }
