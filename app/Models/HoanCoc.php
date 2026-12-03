@@ -1,3 +1,4 @@
+
 <?php
 
 namespace App\Models;
@@ -43,5 +44,15 @@ class HoanCoc extends Model
     public function datSan(): BelongsTo
     {
         return $this->belongsTo(DatSan::class, 'dat_san_id');
+    }
+
+    public function thanhToan(): BelongsTo
+    {
+        return $this->belongsTo(ThanhToan::class, 'thanh_toan_id');
+    }
+
+    public function nguoiXuLy(): BelongsTo
+    {
+        return $this->belongsTo(NguoiDung::class, 'nguoi_xu_ly_id');
     }
 }

@@ -13,7 +13,7 @@ return [
         'secret_key' => env('MOMO_SECRET_KEY', ''),
         'endpoint' => env('MOMO_ENDPOINT', 'https://test-payment.momo.vn/v2/gateway/api/create'),
         'refund_endpoint' => env('MOMO_REFUND_ENDPOINT', 'https://test-payment.momo.vn/v2/gateway/api/refund'),
-        'redirect_url' => env('MOMO_REDIRECT_URL', 'http://127.0.0.1:8000/thanh-toan/momo/return'),
-        'ipn_url' => env('MOMO_IPN_URL', 'http://127.0.0.1:8000/api/thanh-toan/momo/ipn'),
+        'redirect_url' => env('MOMO_REDIRECT_URL', 'https://itwebdoannhom10-production.up.railway.app/thanh-toan/momo/return'),
+        'ipn_url' => env('MOMO_IPN_URL', 'https://itwebdoannhom10-production.up.railway.app/api/thanh-toan/momo/ipn'),
     ],
 ];
