@@ -172,6 +172,11 @@ class MoMoService
         }
 
         $body = $response->json();
+        Log::warning('MoMo raw response debug', [
+    'http_status' => $response->status(),
+    'content_type' => $response->header('Content-Type'),
+    'body' => $response->body(),
+]);
 
         if (
             !$response->successful()
