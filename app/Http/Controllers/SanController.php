@@ -8,7 +8,7 @@ use App\Models\LoaiSan;
 use App\Models\San;
 use App\Models\TienIch;
 use App\Services\LichSanService;
-use App\Services\MoMoService;
+use App\Services\VNPayService;
 use App\Support\VietnameseText;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -83,7 +83,7 @@ class SanController extends Controller
         ]);
     }
 
-    public function show(Request $request, San $san, LichSanService $lichSanService, MoMoService $moMoService): View
+    public function show(Request $request, San $san, LichSanService $lichSanService, VNPayService $vnPayService): View
     {
         $san->load(['loaiSan', 'tienIchs']);
 
@@ -127,7 +127,7 @@ class SanController extends Controller
             'danhGias' => $danhGias,
             'diemTrungBinh' => $diemTrungBinh ? round((float) $diemTrungBinh, 1) : null,
             'tyLeCoc' => (int) round(config('sportzone.deposit_rate', 0.50) * 100),
-            'momoDaCauHinh' => $moMoService->daCauHinh(),
+            'vnpayDaCauHinh' => $vnPayService->daCauHinh(),
         ]);
     }
 }

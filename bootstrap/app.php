@@ -22,8 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RequireRole::class,
         ]);
 
-        // IPN webhook từ cổng thanh toán MoMo gọi trực tiếp vào API (xác thực chữ ký HMAC-SHA256)
+        // IPN webhook từ cổng thanh toán (xác thực chữ ký phía máy chủ)
         $middleware->validateCsrfTokens(except: [
+            'api/payment/vnpay/ipn',
             'api/thanh-toan/momo/ipn',
         ]);
     })

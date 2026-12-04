@@ -11,6 +11,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NhanVien\DatSanNhanVienController;
 use App\Http\Controllers\SanController;
 use App\Http\Controllers\ThanhToanMoMoController;
+use App\Http\Controllers\ThanhToanVNPayController;
 use Illuminate\Support\Facades\Route;
 
 // Công khai (Khách & Khách hàng)
@@ -38,11 +39,13 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/dat-san/{datSan}/huy', [DatSanController::class, 'cancel'])->name('bookings.cancel');
     Route::post('/dat-san/{datSan}/danh-gia', [DatSanController::class, 'review'])->name('bookings.review');
 
-    // Thanh toán cọc MoMo
+    // Thanh toán cọc VNPay (và giữ route MoMo để đối chiếu)
+    Route::post('/dat-san/{datSan}/thanh-toan-vnpay', [ThanhToanVNPayController::class, 'payDeposit'])->name('vnpay.pay');
     Route::post('/dat-san/{datSan}/thanh-toan-momo', [ThanhToanMoMoController::class, 'payDeposit'])->name('momo.pay');
 });
 
-// Callback chuyển hướng từ MoMo
+// Callback chuyển hướng từ VNPay & MoMo
+Route::get('/payment/vnpay/return', [ThanhToanVNPayController::class, 'handleReturn'])->name('vnpay.return');
 Route::get('/thanh-toan/momo/return', [ThanhToanMoMoController::class, 'handleReturn'])->name('momo.return');
 
 // Khu vực Nhân viên sân (và Quản trị viên)

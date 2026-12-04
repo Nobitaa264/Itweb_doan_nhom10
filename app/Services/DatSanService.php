@@ -114,7 +114,7 @@ class DatSanService
                     throw new DomainException('Sân hoặc khung giờ bạn chọn đang bị khóa bảo trì.');
                 }
 
-                $trangThaiBanDau = $phuongThucCoc === 'momo'
+                $trangThaiBanDau = in_array($phuongThucCoc, ['vnpay', 'momo'], true)
                     ? DatSan::TRANG_THAI_CHO_COC
                     : DatSan::TRANG_THAI_CHO_XAC_NHAN;
 
@@ -166,8 +166,8 @@ class DatSanService
                     'tu_trang_thai' => null,
                     'den_trang_thai' => $trangThaiBanDau,
                     'nguoi_thuc_hien_id' => $taiKhoan->id,
-                    'ghi_chu' => $phuongThucCoc === 'momo'
-                        ? 'Khởi tạo đơn đặt sân, chờ thanh toán cọc qua MoMo'
+                    'ghi_chu' => in_array($phuongThucCoc, ['vnpay', 'momo'], true)
+                        ? 'Khởi tạo đơn đặt sân, chờ thanh toán cọc trực tuyến (' . strtoupper($phuongThucCoc) . ')'
                         : 'Tạo đơn đặt sân, chờ xác nhận và thu cọc',
                     'created_at' => $now,
                 ]);

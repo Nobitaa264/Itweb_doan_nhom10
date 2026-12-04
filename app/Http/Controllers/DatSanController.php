@@ -7,7 +7,7 @@ use App\Models\DanhGia;
 use App\Models\DatSan;
 use App\Models\NguoiDung;
 use App\Services\DatSanService;
-use App\Services\MoMoService;
+use App\Services\VNPayService;
 use Carbon\Carbon;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
@@ -40,7 +40,7 @@ class DatSanController extends Controller
         ]);
     }
 
-    public function show(Request $request, DatSan $datSan, MoMoService $moMoService): View
+    public function show(Request $request, DatSan $datSan, VNPayService $vnPayService): View
     {
         Gate::authorize('view', $datSan);
 
@@ -65,31 +65,16 @@ class DatSanController extends Controller
             $duocHoanCocNeuHuy = $now->diffInSeconds($gioChoi, false) >= ((int) config('sportzone.cancel_free_hours', 24) * 3600);
         }
 
-        $momoGiaoDich = $datSan->thanhToans
-            ->where('cong_thanh_toan', 'momo')
-            ->where('trang_thai', 'khoi_tao')
-            ->sortByDesc('id')
-            ->first();
-
-        $momoPayUrl = $momoGiaoDich?->du_lieu_phan_hoi['payUrl'] ?? null;
-        $momoQrTarget = $momoGiaoDich?->du_lieu_phan_hoi['qrCodeUrl'] ?? $momoPayUrl;
-        $momoQrDataUri = is_string($momoQrTarget) && $momoQrTarget !== ''
-            ? $moMoService->taoQrDataUri($momoQrTarget)
-            : null;
-
         return view('booking.show', [
             'datSan' => $datSan,
             'nhanTrangThai' => DatSan::nhanTrangThai(),
             'nhanHoanCoc' => DatSan::nhanHoanCoc(),
             'duocHoanCocNeuHuy' => $duocHoanCocNeuHuy,
-            'momoDaCauHinh' => $moMoService->daCauHinh(),
-            'momoGiaoDich' => $momoGiaoDich,
-            'momoPayUrl' => $momoPayUrl,
-            'momoQrDataUri' => $momoQrDataUri,
+            'vnpayDaCauHinh' => $vnPayService->daCauHinh(),
         ]);
     }
 
-    public function store(Request $request, DatSanService $datSanService, MoMoService $moMoService): RedirectResponse
+    public function store(Request $request, DatSanService $datSanService, VNPayService $vnPayService): RedirectResponse
     {
         $validated = $request->validate([
             'san_id' => ['required', 'integer', 'exists:san,id'],
@@ -97,7 +82,7 @@ class DatSanController extends Controller
             'khung_gio_ids' => ['required', 'array', 'min:1'],
             'khung_gio_ids.*' => ['integer', 'exists:khung_gio,id'],
             'ghi_chu' => ['nullable', 'string', 'max:1000'],
-            'phuong_thuc_coc' => ['nullable', 'in:momo,tai_quay'],
+            'phuong_thuc_coc' => ['nullable', 'in:vnpay,tai_quay'],
         ], [
             'khung_gio_ids.required' => 'Vui lòng chọn ít nhất một khung giờ muốn đặt.',
             'ngay_dat_san.required' => 'Vui lòng chọn ngày đặt sân.',
@@ -105,9 +90,9 @@ class DatSanController extends Controller
 
         $phuongThuc = $validated['phuong_thuc_coc'] ?? 'tai_quay';
 
-        if ($phuongThuc === 'momo' && !$moMoService->daCauHinh()) {
+        if ($phuongThuc === 'vnpay' && !$vnPayService->daCauHinh()) {
             return back()->withInput()->withErrors([
-                'phuong_thuc_coc' => 'Cổng MoMo Sandbox chưa được cấu hình khóa trong .env. Vui lòng chọn đặt giữ chỗ xác nhận tại quầy hoặc cấu hình khóa MoMo Sandbox.',
+                'phuong_thuc_coc' => 'Cổng VNPay Sandbox chưa được cấu hình (VNPAY_TMN_CODE, VNPAY_HASH_SECRET). Vui lòng chọn giữ chỗ tại quầy hoặc cấu hình biến môi trường VNPay.',
             ]);
         }
 
@@ -121,11 +106,10 @@ class DatSanController extends Controller
                 $phuongThuc
             );
 
-            if ($phuongThuc === 'momo') {
-                $moMoService->taoGiaoDichCoc($datSan);
+            if ($phuongThuc === 'vnpay') {
+                $payUrl = $vnPayService->taoUrlThanhToanCoc($datSan, $request->ip());
 
-                return redirect()->route('bookings.show', $datSan)
-                    ->with('flash_success', 'Đã khởi tạo giao dịch MoMo Sandbox cho đơn ' . $datSan->ma_don . '. Vui lòng quét mã QR hoặc mở cổng MoMo để hoàn tất đặt cọc.');
+                return redirect()->away($payUrl);
             }
 
             return redirect()->route('bookings.show', $datSan)

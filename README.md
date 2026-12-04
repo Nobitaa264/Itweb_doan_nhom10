@@ -12,7 +12,7 @@ Website quản lý và đặt sân thể thao trực tuyến (Bóng đá mini, C
 | **PHP** | PHP `8.3.36` (yêu cầu `>= 8.2`, bật `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`) |
 | **CSDL** | MariaDB `10.11` / MySQL `8.0+` (`ltweb_nhom10`, chuẩn hóa 3NF, `utf8mb4`) |
 | **Frontend** | Blade Template, HTML5, CSS3 Responsive (không lỗi cuộn ngang 360px), Vanilla JS + Fetch API, Chart.js `4.4.7` (local) |
-| **Thanh toán trực tuyến** | MoMo Sandbox API v2 (`create`, `redirect`, `IPN webhook`, `refund`) |
+| **Thanh toán trực tuyến** | VNPay Sandbox v2.1.0 (`vpcpay`, `Return URL`, `IPN Webhook`, `HMAC-SHA512`) |
 
 ---
 
@@ -28,7 +28,7 @@ composer install
 copy .env.example .env
 php artisan key:generate
 ```
-Cập nhật thông tin kết nối CSDL `ltweb_nhom10` và khóa MoMo Sandbox trong `.env` (tuyệt đối không commit `.env` lên GitHub):
+Cập nhật thông tin kết nối CSDL `ltweb_nhom10` và khóa VNPay Sandbox trong `.env` (tuyệt đối không commit `.env` lên GitHub):
 ```dotenv
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -38,9 +38,11 @@ DB_USERNAME=nhom10_app
 DB_PASSWORD=MAT_KHAU_CUA_BAN
 
 BOOKING_DEPOSIT_RATE=0.50
-MOMO_PARTNER_CODE=...
-MOMO_ACCESS_KEY=...
-MOMO_SECRET_KEY=...
+VNPAY_TMN_CODE=MA_TERMINAL_SANDBOX_CUA_BAN
+VNPAY_HASH_SECRET=CHUOI_BI_MAT_HMAC_SHA512_CUA_BAN
+VNPAY_PAYMENT_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+VNPAY_RETURN_URL=https://itwebdoannhom10-production.up.railway.app/payment/vnpay/return
+VNPAY_IPN_URL=https://itwebdoannhom10-production.up.railway.app/api/payment/vnpay/ipn
 ```
 > Tài khoản MySQL quyền tối thiểu (`SELECT, INSERT, UPDATE, DELETE`) có thể tạo bằng tệp [database/tai-khoan.sql](database/tai-khoan.sql).
 
@@ -100,7 +102,34 @@ Truy cập: `http://127.0.0.1:8000`
 
 ---
 
-## 6. Bảng phân công thành viên
+## 6. Tích hợp thanh toán cọc 50% qua VNPay Sandbox
+
+### 6.1. Đăng ký tài khoản & cấu hình trên Railway
+1. Đăng ký tài khoản Sandbox miễn phí tại [https://sandbox.vnpayment.vn/](https://sandbox.vnpayment.vn/) và lấy **`vnp_TmnCode`** cùng **`vnp_HashSecret`**.
+2. Trên cổng VNPay Sandbox Merchant, khai báo **IPN URL**:
+   `https://itwebdoannhom10-production.up.railway.app/api/payment/vnpay/ipn`
+3. Trên **Railway → Variables**, thêm đầy đủ 5 biến:
+   - `VNPAY_TMN_CODE`
+   - `VNPAY_HASH_SECRET`
+   - `VNPAY_PAYMENT_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html`
+   - `VNPAY_RETURN_URL=https://itwebdoannhom10-production.up.railway.app/payment/vnpay/return`
+   - `VNPAY_IPN_URL=https://itwebdoannhom10-production.up.railway.app/api/payment/vnpay/ipn`
+
+### 6.2. Quy trình giao dịch & bảo mật
+- **Tạo giao dịch (`VNPayService::taoUrlThanhToanCoc`):** Tính chính xác `tien_coc` (50% tổng tiền) từ CSDL, tạo bản ghi `thanh_toan` (`cong_thanh_toan = 'vnpay'`, `trang_thai = 'khoi_tao'`), nhân 100 cho `vnp_Amount`, sắp xếp tham số `ksort()` và ký `HMAC-SHA512` bằng `VNPAY_HASH_SECRET`.
+- **Return URL (`GET /payment/vnpay/return`):** Chỉ xác minh chữ ký và hiển thị thông báo; **không** tự cập nhật trạng thái đã thanh toán.
+- **IPN Webhook (`GET/POST /api/payment/vnpay/ipn`):** Xác minh chữ ký `HMAC-SHA512`, đối chiếu `vnp_TmnCode`, `vnp_TxnRef`, `vnp_Amount`, khóa dòng bằng `lockForUpdate()`, chống xử lý lặp (`RspCode: 02` nếu đã xử lý), chỉ cộng `tien_coc_da_thanh_toan` và chuyển đơn sang `da_xac_nhan` khi `vnp_ResponseCode = 00` và `vnp_TransactionStatus = 00`.
+
+### 6.3. Thẻ kiểm thử VNPay Sandbox (theo tài liệu VNPay)
+- **Ngân hàng:** `NCB`
+- **Số thẻ:** `9704198526191432198`
+- **Tên chủ thẻ:** `NGUYEN VAN A`
+- **Ngày phát hành:** `07/15`
+- **Mật khẩu OTP:** `123456`
+
+---
+
+## 7. Bảng phân công thành viên
 
 | Thành viên | MSSV | Chức năng phụ trách | Nhánh Git | URL chức năng |
 |---|---|---|---|---|

@@ -151,10 +151,10 @@
                 <div class="sz-form-grid sz-form-grid-2">
                     <div class="sz-field">
                         <label for="phuong_thuc_coc">Phương thức đặt cọc ({{ $tyLeCoc }}%)</label>
-                        @php $macDinhPhuongThuc = old('phuong_thuc_coc', $momoDaCauHinh ? 'momo' : 'tai_quay'); @endphp
+                        @php $macDinhPhuongThuc = old('phuong_thuc_coc', $vnpayDaCauHinh ? 'vnpay' : 'tai_quay'); @endphp
                         <select class="sz-select" id="phuong_thuc_coc" name="phuong_thuc_coc">
-                            <option value="momo" {{ $macDinhPhuongThuc === 'momo' ? 'selected' : '' }}>
-                                Thanh toán cọc trực tuyến qua Ví MoMo Sandbox {{ $momoDaCauHinh ? '(Khuyên dùng)' : '(Chưa cấu hình .env)' }}
+                            <option value="vnpay" {{ $macDinhPhuongThuc === 'vnpay' ? 'selected' : '' }}>
+                                Thanh toán cọc trực tuyến qua VNPay Sandbox {{ $vnpayDaCauHinh ? '(Khuyên dùng)' : '(Chưa cấu hình .env)' }}
                             </option>
                             <option value="tai_quay" {{ $macDinhPhuongThuc === 'tai_quay' ? 'selected' : '' }}>
                                 Giữ chỗ &amp; xác nhận đặt cọc tại quầy

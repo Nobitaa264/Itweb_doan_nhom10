@@ -53,27 +53,16 @@
 
             @if((int) $datSan->tien_coc_da_thanh_toan === 0 && $datSan->coTheHuy())
                 <div class="sz-qr-section">
-                    <h3>Thanh toán tiền cọc qua MoMo Sandbox ({{ number_format((float) $datSan->tien_coc, 0, ',', '.') }} ₫)</h3>
-                    @if($momoQrDataUri && $momoPayUrl)
-                        <div class="sz-qr-box">
-                            <img class="sz-qr-img" src="{{ $momoQrDataUri }}" alt="Mã QR thanh toán MoMo Sandbox cho đơn {{ $datSan->ma_don }}">
-                            <div>
-                                <p><strong>Mã giao dịch:</strong> {{ $momoGiaoDich->ma_giao_dich }}</p>
-                                <p class="sz-meta">Quét mã QR bằng ứng dụng MoMo Test hoặc nhấn nút bên dưới để mở cổng thanh toán MoMo Sandbox.</p>
-                                <a class="sz-btn" href="{{ $momoPayUrl }}" target="_blank" rel="noopener noreferrer">
-                                    Mở cổng thanh toán MoMo Sandbox
-                                </a>
-                            </div>
-                        </div>
-                    @elseif($momoDaCauHinh)
-                        <p class="sz-meta">Đơn này chưa khởi tạo mã QR MoMo. Nhấn nút dưới đây để gọi API MoMo Sandbox lấy mã QR thanh toán.</p>
-                        <form method="post" action="{{ route('momo.pay', $datSan) }}">
+                    <h3>Thanh toán tiền cọc qua VNPay Sandbox ({{ number_format((float) $datSan->tien_coc, 0, ',', '.') }} ₫)</h3>
+                    @if($vnpayDaCauHinh)
+                        <p class="sz-meta">Bạn sẽ được chuyển sang cổng thanh toán VNPay Sandbox để thanh toán tiền cọc 50%. Trạng thái đơn chỉ cập nhật sau khi IPN VNPay xác nhận chữ ký hợp lệ.</p>
+                        <form method="post" action="{{ route('vnpay.pay', $datSan) }}">
                             @csrf
-                            <button type="submit" class="sz-btn">Tạo mã QR thanh toán MoMo Sandbox</button>
+                            <button type="submit" class="sz-btn">Thanh toán qua VNPay</button>
                         </form>
                     @else
                         <div class="sz-alert sz-alert-info">
-                            <strong>Chưa cấu hình khóa MoMo Sandbox:</strong> Hiện tại các biến <code>MOMO_PARTNER_CODE</code>, <code>MOMO_ACCESS_KEY</code>, <code>MOMO_SECRET_KEY</code> trong tệp <code>.env</code> đang để trống nên hệ thống chưa thể gọi API MoMo để sinh mã QR thanh toán thật (không giả lập QR/thanh toán). Sau khi điền khóa từ <code>developers.momo.vn</code> vào <code>.env</code>, nút tạo mã QR MoMo sẽ hoạt động ngay tại đây.
+                            <strong>Chưa cấu hình khóa VNPay Sandbox:</strong> Vui lòng cấu hình <code>VNPAY_TMN_CODE</code> và <code>VNPAY_HASH_SECRET</code> trong <code>.env</code> (hoặc Railway Variables) để bật nút thanh toán qua VNPay Sandbox.
                         </div>
                     @endif
                 </div>
