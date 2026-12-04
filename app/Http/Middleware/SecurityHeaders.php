@@ -26,7 +26,7 @@ class SecurityHeaders
             "base-uri 'self'",
             "object-src 'none'",
             "frame-ancestors 'self'",
-            "form-action 'self'",
+            "form-action 'self' https://sandbox.vnpayment.vn https://test-payment.momo.vn",
             "script-src 'self'",
             "style-src 'self'",
             "img-src 'self' data:",

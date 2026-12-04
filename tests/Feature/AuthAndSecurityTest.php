@@ -34,6 +34,7 @@ class AuthAndSecurityTest extends TestCase
         $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         $this->assertStringContainsString("script-src 'self'", (string) $response->headers->get('Content-Security-Policy'));
+        $this->assertStringContainsString('https://sandbox.vnpayment.vn', (string) $response->headers->get('Content-Security-Policy'));
     }
 
     public function test_register_login_change_password_and_logout_flow(): void

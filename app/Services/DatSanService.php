@@ -184,6 +184,12 @@ class DatSanService
                 return $datSan->load(['san.loaiSan', 'chiTiets.khungGio']);
             });
         } catch (QueryException $e) {
+            \Illuminate\Support\Facades\Log::warning('Booking QueryException', [
+                'code' => $e->getCode(),
+                'errorInfo' => $e->errorInfo,
+                'message' => $e->getMessage(),
+            ]);
+
             // Bắt lỗi trùng khóa UNIQUE MySQL 1062 / SQLSTATE 23000 -> rollback toàn bộ và báo rõ
             $sqlState = $e->errorInfo[0] ?? $e->getCode();
             $driverCode = (int) ($e->errorInfo[1] ?? 0);
