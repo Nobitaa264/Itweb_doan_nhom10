@@ -124,14 +124,11 @@
     </div>
 </main>
 
-<footer class="sz-footer">
-    <div class="sz-container sz-footer-inner">
-        <div>
-            <strong>SportZone</strong> — Hệ thống đặt sân thể thao trực tuyến (Bóng đá mini, Cầu lông, Pickleball).
-        </div>
-        <div>
-            Múi giờ hệ thống: Asia/Ho_Chi_Minh · Quy định đặt cọc: {{ (int) round(config('sportzone.deposit_rate', 0.5) * 100) }}% · Hủy trước 24h hoàn cọc.
-        </div>
+<footer class="sz-footer chan-trang">
+    <div class="sz-container bao">
+        <p>&copy; 2026 SportZone - Nhóm 10</p>
+        <p>Lớp 24CNTT2 - Khoa Toán - Tin</p>
+        <p>Website được xây dựng cho học phần Thiết kế và Lập trình web.</p>
     </div>
 </footer>
 

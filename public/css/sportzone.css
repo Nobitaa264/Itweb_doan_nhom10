@@ -652,6 +652,11 @@ textarea:focus-visible {
     color: #cbd5e1;
     padding: 1.5rem 0;
     font-size: 0.9rem;
+    text-align: center;
+}
+
+.sz-footer p {
+    margin: 0.25rem 0;
 }
 
 .sz-footer-inner {
