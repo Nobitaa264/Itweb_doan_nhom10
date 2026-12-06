@@ -205,7 +205,15 @@ body {
 .sz-main {
     flex: 1 0 auto;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
     animation: szFadeSlideUp 0.45s var(--sz-ease) both;
+}
+
+.sz-main > .sz-container {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
 }
 
 .sz-card {
@@ -420,14 +428,104 @@ body {
     animation: szFadeSlideUp 0.35s var(--sz-ease) both;
 }
 
-/* 8. Auth Card 3D */
+/* 8. Auth Card 3D (hình chữ nhật dọc cân đối) & Căn giữa trang nội dung ngắn */
+.sz-main > .sz-container:has(> .sz-auth-box) {
+    justify-content: center;
+    align-items: center;
+}
+
+.sz-main > .sz-container:has(> .sz-auth-box) > .sz-alert {
+    width: 100%;
+    max-width: 390px;
+}
+
 .sz-auth-box {
     position: relative;
-    border-radius: 16px;
-    padding: 1.75rem;
+    width: 100%;
+    max-width: 390px;
+    min-height: 470px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: left;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(248, 250, 252, 0.97) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.34);
+    border-radius: 20px;
+    padding: 2.5rem 2rem 2.25rem;
     box-shadow:
-        0 24px 45px -12px rgba(15, 23, 42, 0.14),
-        0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+        0 26px 50px -14px rgba(15, 23, 42, 0.16),
+        0 10px 22px -10px rgba(2, 132, 199, 0.12),
+        0 0 0 1px rgba(255, 255, 255, 0.85) inset;
+}
+
+.sz-main > .sz-container:has(> .sz-auth-box) > .sz-auth-box {
+    margin: 0;
+}
+
+.sz-auth-box::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 32px;
+    right: 32px;
+    height: 4px;
+    border-radius: 0 0 6px 6px;
+    background: linear-gradient(90deg, var(--sz-primary-bright), var(--sz-secondary), var(--sz-accent));
+}
+
+.sz-auth-box .sz-page-title {
+    text-align: center;
+    font-size: 1.42rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: #0f172a;
+    margin: 0 0 1.6rem;
+    padding-bottom: 0.95rem;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.95);
+}
+
+.sz-auth-box .sz-field {
+    text-align: left;
+    gap: 0.45rem;
+    margin-bottom: 1.15rem;
+}
+
+.sz-auth-box .sz-field label {
+    text-align: left;
+}
+
+.sz-auth-box .sz-input {
+    text-align: left;
+    padding: 0.68rem 0.85rem;
+    border-radius: 10px;
+}
+
+.sz-auth-box .sz-btn {
+    width: 100%;
+    margin-top: 0.55rem;
+    padding: 0.72rem 1.25rem;
+    font-size: 0.98rem;
+    border-radius: 10px;
+}
+
+.sz-auth-box .sz-meta {
+    margin-top: 1.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(226, 232, 240, 0.9);
+    text-align: center;
+}
+
+.sz-auth-box .sz-meta a {
+    font-weight: 600;
+}
+
+.sz-main > .sz-container > section.sz-card:only-child:not(.sz-auth-box) {
+    width: 100%;
+    max-width: 520px;
+    margin: auto;
+    padding: 2.25rem 2rem;
+    text-align: center;
 }
 
 .sz-auth-box::before {
@@ -505,7 +603,12 @@ body {
     }
 
     .sz-auth-box {
-        padding: 1.25rem 1rem;
+        min-height: auto;
+        padding: 1.85rem 1.25rem 1.65rem;
+    }
+
+    .sz-main > .sz-container > section.sz-card:only-child:not(.sz-auth-box) {
+        padding: 1.5rem 1.15rem;
     }
 
     .sz-slot-grid {
