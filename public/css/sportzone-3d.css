@@ -29,8 +29,11 @@
     --sz-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Nền không gian thể thao hiện đại đa lớp */
+/* Nền không gian thể thao hiện đại đa lớp + Sticky Footer */
 body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     background-color: var(--sz-bg);
     background-image:
         radial-gradient(circle at 12% 8%, rgba(6, 182, 212, 0.14), transparent 36%),
@@ -200,6 +203,8 @@ body {
 
 /* 3. Cards, Glassmorphism & Soft UI 3D */
 .sz-main {
+    flex: 1 0 auto;
+    min-height: 0;
     animation: szFadeSlideUp 0.45s var(--sz-ease) both;
 }
 
@@ -480,6 +485,7 @@ body {
 
 /* 10. Footer hiện đại */
 .sz-footer {
+    margin-top: auto;
     background: linear-gradient(135deg, #0b1120 0%, #0f172a 60%, #062c30 100%);
     color: #e2e8f0;
     border-top: 2px solid transparent;
