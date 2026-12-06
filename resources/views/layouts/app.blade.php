@@ -8,6 +8,7 @@
     <title>@yield('title', 'SportZone - Đặt sân thể thao theo khung giờ')</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="{{ asset('css/sportzone.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/sportzone-3d.css') }}">
     @stack('styles')
 </head>
 <body>

@@ -1,0 +1,534 @@
+/*
+ * SportZone - Modern 3D UI, Glassmorphism & Motion Design Layer
+ * Không thay đổi bất kỳ selector JS, route hay nghiệp vụ nào.
+ */
+
+:root {
+    --sz-primary: #0369a1;
+    --sz-primary-bright: #0284c7;
+    --sz-primary-dark: #075985;
+    --sz-secondary: #06b6d4;
+    --sz-accent: #10b981;
+    --sz-navy: #0b1120;
+    --sz-navy-soft: #131c31;
+    --sz-bg: #eef4fa;
+    --sz-surface: rgba(255, 255, 255, 0.88);
+    --sz-surface-solid: #ffffff;
+    --sz-text: #0f172a;
+    --sz-muted: #475569;
+    --sz-border: rgba(148, 163, 184, 0.35);
+    --sz-radius: 14px;
+    --sz-shadow-3d:
+        0 10px 25px -5px rgba(15, 23, 42, 0.08),
+        0 4px 10px -2px rgba(2, 132, 199, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --sz-shadow-3d-hover:
+        0 22px 38px -8px rgba(11, 17, 32, 0.16),
+        0 8px 18px -4px rgba(6, 182, 212, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --sz-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Nền không gian thể thao hiện đại đa lớp */
+body {
+    background-color: var(--sz-bg);
+    background-image:
+        radial-gradient(circle at 12% 8%, rgba(6, 182, 212, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(16, 185, 129, 0.11), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(2, 132, 199, 0.09), transparent 42%);
+    background-attachment: fixed;
+    color: var(--sz-text);
+}
+
+/* Keyframes chuyển động mượt (chỉ dùng transform & opacity) */
+@keyframes szFadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes szFloatOrb {
+    0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(0, -10px, 0) scale(1.04);
+    }
+}
+
+@keyframes szPulseGlow {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.35);
+    }
+    50% {
+        box-shadow: 0 0 18px 2px rgba(6, 182, 212, 0.35);
+    }
+}
+
+/* 1. Header & Navigation Glassmorphism + 3D */
+.sz-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: linear-gradient(135deg, rgba(11, 17, 32, 0.9) 0%, rgba(15, 23, 42, 0.86) 100%);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 2px solid transparent;
+    border-image: linear-gradient(90deg, var(--sz-primary-bright), var(--sz-secondary), var(--sz-accent)) 1;
+    box-shadow: 0 10px 30px -10px rgba(2, 6, 23, 0.45);
+}
+
+.sz-brand {
+    font-size: 1.3rem;
+    letter-spacing: 0.03em;
+    transition: transform 0.25s var(--sz-ease);
+}
+
+.sz-brand:hover {
+    transform: translateY(-1px);
+    color: #67e8f9;
+}
+
+.sz-brand-badge {
+    background: linear-gradient(135deg, var(--sz-primary-bright), var(--sz-accent));
+    color: #ffffff;
+    padding: 0.22rem 0.6rem;
+    border-radius: 8px;
+    box-shadow:
+        0 4px 12px rgba(6, 182, 212, 0.4),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    transform: perspective(400px) rotateY(-6deg);
+    transition: transform 0.3s var(--sz-ease), box-shadow 0.3s var(--sz-ease);
+}
+
+.sz-brand:hover .sz-brand-badge {
+    transform: perspective(400px) rotateY(0deg) scale(1.06);
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.5);
+}
+
+.sz-nav-link {
+    border-radius: 8px;
+    transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s var(--sz-ease), box-shadow 0.22s ease;
+}
+
+.sz-nav-link:hover {
+    background: rgba(2, 132, 199, 0.28);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.sz-nav-link.is-active {
+    background: linear-gradient(135deg, var(--sz-primary-bright), var(--sz-primary-dark));
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.42);
+}
+
+.sz-btn-nav-logout {
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: rgba(30, 41, 59, 0.65);
+    transition: background-color 0.2s ease, transform 0.2s var(--sz-ease), border-color 0.2s ease;
+}
+
+.sz-btn-nav-logout:hover {
+    background: rgba(220, 38, 38, 0.25);
+    border-color: #f87171;
+    transform: translateY(-1px);
+}
+
+/* 2. Hero Section 3D Spatial Banner */
+.sz-hero {
+    position: relative;
+    overflow: hidden;
+    perspective: 1200px;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.35), transparent 42%),
+        radial-gradient(circle at 15% 85%, rgba(16, 185, 129, 0.28), transparent 45%),
+        linear-gradient(135deg, #0b1120 0%, #0c2d48 52%, #064e3b 100%);
+    border-radius: 18px;
+    padding: 2.5rem 1.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+        0 24px 48px -14px rgba(11, 17, 32, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    animation: szFadeSlideUp 0.55s var(--sz-ease) both;
+}
+
+.sz-hero::before,
+.sz-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.sz-hero::before {
+    width: 260px;
+    height: 260px;
+    top: -85px;
+    right: -60px;
+    border: 2px solid rgba(103, 232, 249, 0.22);
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.2), transparent 68%);
+    animation: szFloatOrb 6s ease-in-out infinite;
+}
+
+.sz-hero::after {
+    width: 170px;
+    height: 170px;
+    bottom: -65px;
+    right: 18%;
+    border: 1.5px dashed rgba(110, 231, 183, 0.28);
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.18), transparent 70%);
+    animation: szFloatOrb 7.5s ease-in-out infinite reverse;
+}
+
+.sz-hero h1,
+.sz-hero p,
+.sz-hero-actions {
+    position: relative;
+    z-index: 2;
+}
+
+.sz-hero h1 {
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    letter-spacing: -0.01em;
+}
+
+/* 3. Cards, Glassmorphism & Soft UI 3D */
+.sz-main {
+    animation: szFadeSlideUp 0.45s var(--sz-ease) both;
+}
+
+.sz-card {
+    background: var(--sz-surface);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--sz-border);
+    border-radius: var(--sz-radius);
+    box-shadow: var(--sz-shadow-3d);
+    transition: box-shadow 0.3s var(--sz-ease), border-color 0.3s ease;
+}
+
+.sz-court-card {
+    background: var(--sz-surface);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--sz-border);
+    border-radius: var(--sz-radius);
+    box-shadow: var(--sz-shadow-3d);
+    transform-style: preserve-3d;
+    transition: transform 0.35s var(--sz-ease), box-shadow 0.35s var(--sz-ease), border-color 0.3s ease;
+}
+
+.sz-court-img {
+    transition: transform 0.45s var(--sz-ease);
+}
+
+@media (hover: hover) and (min-width: 768px) {
+    .sz-grid {
+        perspective: 1200px;
+    }
+
+    .sz-court-card:hover {
+        transform: translateY(-7px) rotateX(2deg) rotateY(-1.5deg);
+        box-shadow: var(--sz-shadow-3d-hover);
+        border-color: rgba(6, 182, 212, 0.55);
+    }
+
+    .sz-court-card:hover .sz-court-img {
+        transform: scale(1.06);
+    }
+}
+
+.sz-price {
+    color: var(--sz-primary-dark);
+    font-size: 1.05rem;
+}
+
+/* Badges with subtle depth & glow */
+.sz-badge {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.sz-badge-success {
+    background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    color: #065f46;
+    border-color: #6ee7b7;
+}
+
+.sz-badge-warn {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    color: #92400e;
+    border-color: #fcd34d;
+}
+
+.sz-badge-danger {
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    color: #991b1b;
+    border-color: #fca5a5;
+}
+
+/* 4. Buttons 3D Tactile & Shimmer */
+.sz-btn {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--sz-primary-bright) 0%, var(--sz-primary-dark) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px;
+    box-shadow:
+        0 6px 16px -4px rgba(2, 132, 199, 0.45),
+        0 2px 0 rgba(7, 89, 133, 0.9),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.22s var(--sz-ease), box-shadow 0.22s var(--sz-ease), filter 0.22s ease;
+}
+
+.sz-btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: skewX(-22deg);
+    transition: left 0.55s var(--sz-ease);
+    pointer-events: none;
+}
+
+.sz-btn:hover {
+    background: linear-gradient(135deg, #0ea5e9 0%, var(--sz-primary) 100%);
+    transform: translateY(-2px);
+    box-shadow:
+        0 12px 24px -6px rgba(6, 182, 212, 0.52),
+        0 3px 0 rgba(7, 89, 133, 0.95),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.sz-btn:hover::after {
+    left: 140%;
+}
+
+.sz-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 3px 8px -2px rgba(2, 132, 199, 0.4);
+}
+
+.sz-btn-secondary {
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    color: var(--sz-text);
+    border: 1px solid #cbd5e1;
+    box-shadow:
+        0 4px 10px -3px rgba(15, 23, 42, 0.1),
+        0 2px 0 #cbd5e1,
+        inset 0 1px 0 #ffffff;
+}
+
+.sz-btn-secondary:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+    color: var(--sz-primary-dark);
+    border-color: #94a3b8;
+    box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.14), 0 2px 0 #94a3b8;
+}
+
+.sz-btn-danger {
+    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow:
+        0 6px 16px -4px rgba(185, 28, 28, 0.45),
+        0 2px 0 #7f1d1d,
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.sz-btn-danger:hover {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    box-shadow: 0 10px 22px -5px rgba(220, 38, 38, 0.5), 0 3px 0 #7f1d1d;
+}
+
+/* 5. Inputs, Selects & Booking Form Glass UI */
+.sz-input,
+.sz-select,
+.sz-textarea {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.05);
+    transition: border-color 0.2s ease, box-shadow 0.25s ease, background-color 0.2s ease;
+}
+
+.sz-input:focus,
+.sz-select:focus,
+.sz-textarea:focus {
+    outline: none;
+    border-color: var(--sz-primary-bright);
+    background: #ffffff;
+    box-shadow:
+        0 0 0 3px rgba(6, 182, 212, 0.22),
+        inset 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* 6. Lưới lịch khung giờ 3D tương tác */
+.sz-slot-item {
+    border-radius: 11px;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    transition: transform 0.22s var(--sz-ease), box-shadow 0.22s var(--sz-ease), border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.sz-slot-item.is-trong {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: linear-gradient(160deg, #ffffff 0%, #ecfdf5 100%);
+}
+
+.sz-slot-item.is-trong:hover {
+    transform: translateY(-3px);
+    border-color: var(--sz-primary-bright);
+    box-shadow: 0 10px 18px -6px rgba(6, 182, 212, 0.28);
+}
+
+.sz-slot-item.is-selected {
+    border: 2px solid var(--sz-primary-bright);
+    background: linear-gradient(145deg, #e0f2fe 0%, #d1fae5 100%);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 20px -6px rgba(2, 132, 199, 0.35);
+}
+
+.sz-summary-box {
+    background: linear-gradient(135deg, rgba(224, 242, 254, 0.78), rgba(236, 253, 245, 0.78));
+    border: 1px solid rgba(2, 132, 199, 0.28);
+    border-left: 5px solid var(--sz-primary-bright);
+    border-radius: 12px;
+    box-shadow: var(--sz-shadow-3d);
+}
+
+/* 7. Khối thanh toán VNPay & Alerts */
+.sz-qr-section {
+    margin-top: 1.25rem;
+    padding: 1.1rem;
+    border: 1px solid rgba(2, 132, 199, 0.3);
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(240, 249, 255, 0.85), rgba(255, 255, 255, 0.95));
+    box-shadow: var(--sz-shadow-3d);
+}
+
+.sz-alert {
+    border-radius: 11px;
+    box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.12);
+    animation: szFadeSlideUp 0.35s var(--sz-ease) both;
+}
+
+/* 8. Auth Card 3D */
+.sz-auth-box {
+    position: relative;
+    border-radius: 16px;
+    padding: 1.75rem;
+    box-shadow:
+        0 24px 45px -12px rgba(15, 23, 42, 0.14),
+        0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+}
+
+.sz-auth-box::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    z-index: -1;
+    border-radius: 24px;
+    background: radial-gradient(circle at 20% 20%, rgba(6, 182, 212, 0.18), transparent 55%),
+                radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.16), transparent 55%);
+    pointer-events: none;
+}
+
+/* 9. Admin Dashboard KPIs & Tables */
+.sz-kpi {
+    position: relative;
+    overflow: hidden;
+    background: var(--sz-surface);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--sz-border);
+    border-radius: var(--sz-radius);
+    box-shadow: var(--sz-shadow-3d);
+    transition: transform 0.25s var(--sz-ease), box-shadow 0.25s var(--sz-ease);
+}
+
+.sz-kpi::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--sz-primary-bright), var(--sz-secondary), var(--sz-accent));
+}
+
+.sz-kpi:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sz-shadow-3d-hover);
+}
+
+.sz-kpi-value {
+    color: var(--sz-primary-dark);
+}
+
+.sz-table th {
+    background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+
+.sz-table tbody tr {
+    transition: background-color 0.18s ease;
+}
+
+.sz-table tbody tr:hover {
+    background-color: rgba(224, 242, 254, 0.45);
+}
+
+/* 10. Footer hiện đại */
+.sz-footer {
+    background: linear-gradient(135deg, #0b1120 0%, #0f172a 60%, #062c30 100%);
+    color: #e2e8f0;
+    border-top: 2px solid transparent;
+    border-image: linear-gradient(90deg, var(--sz-primary-bright), var(--sz-secondary), var(--sz-accent)) 1;
+    box-shadow: 0 -10px 30px -12px rgba(2, 6, 23, 0.35);
+}
+
+/* Đảm bảo không cuộn ngang trên mobile 360px */
+.sz-grid > *,
+.sz-form-grid > * {
+    min-width: 0;
+}
+
+@media (max-width: 639px) {
+    .sz-hero {
+        padding: 1.5rem 1rem;
+    }
+
+    .sz-auth-box {
+        padding: 1.25rem 1rem;
+    }
+
+    .sz-slot-grid {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    }
+}
+
+/* Hỗ trợ người dùng giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .sz-court-card:hover,
+    .sz-btn:hover,
+    .sz-slot-item.is-trong:hover,
+    .sz-slot-item.is-selected,
+    .sz-kpi:hover {
+        transform: none !important;
+    }
+}
