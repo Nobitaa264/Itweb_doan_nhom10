@@ -224,10 +224,10 @@ class DuLieuMauDatSanSeeder extends Seeder
 
         ThanhToan::create([
             'dat_san_id' => $datSan->id,
-            'ma_giao_dich' => 'MOMO_' . $maDon,
+            'ma_giao_dich' => 'VNP_' . $maDon,
             'request_id' => 'REQ_' . $maDon,
             'ma_giao_dich_cong' => 'TRANS_' . $maDon,
-            'cong_thanh_toan' => ThanhToan::CONG_MOMO,
+            'cong_thanh_toan' => ThanhToan::CONG_VNPAY,
             'loai_thanh_toan' => ThanhToan::LOAI_DAT_COC,
             'so_tien' => $tienCoc,
             'trang_thai' => ThanhToan::TRANG_THAI_THANH_CONG,

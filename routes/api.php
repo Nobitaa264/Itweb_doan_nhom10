@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Api\DatSanApiController;
 use App\Http\Controllers\Api\SanApiController;
-use App\Http\Controllers\ThanhToanMoMoController;
 use App\Http\Controllers\ThanhToanVNPayController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -16,9 +15,8 @@ Route::get('/san/{id}', [SanApiController::class, 'show'])->whereNumber('id');
 Route::get('/san/{id}/lich', [SanApiController::class, 'schedule'])->whereNumber('id');
 Route::get('/tinh-gia', [DatSanApiController::class, 'previewPrice']);
 
-// VNPay & MoMo IPN Webhook (xác thực chữ ký phía máy chủ)
+// VNPay IPN Webhook (xác thực chữ ký HMAC-SHA512 phía máy chủ)
 Route::match(['get', 'post'], '/payment/vnpay/ipn', [ThanhToanVNPayController::class, 'handleIpn'])->name('vnpay.ipn');
-Route::post('/thanh-toan/momo/ipn', [ThanhToanMoMoController::class, 'handleIpn']);
 
 // Authenticated JSON APIs sử dụng Session + CSRF giống Fetch API cùng nguồn
 Route::middleware([

@@ -8,7 +8,6 @@ use App\Models\DatSan;
 use App\Models\HoanCoc;
 use App\Models\LichSuVangMat;
 use App\Models\NguoiDung;
-use App\Services\MoMoService;
 use App\Services\NhatKyService;
 use Carbon\Carbon;
 use DomainException;
@@ -144,7 +143,7 @@ class NguoiDungQuanTriController extends Controller
         ]);
     }
 
-    public function processRefund(Request $request, HoanCoc $hoanCoc, MoMoService $moMoService): RedirectResponse
+    public function processRefund(Request $request, HoanCoc $hoanCoc): RedirectResponse
     {
         if ($hoanCoc->trang_thai !== HoanCoc::TRANG_THAI_CHO) {
             return back()->with('flash_error', 'Yêu cầu hoàn cọc này đã được xử lý trước đó.');
@@ -153,11 +152,27 @@ class NguoiDungQuanTriController extends Controller
         $mode = $request->input('phuong_thuc', 'ngoai_cong');
 
         try {
-            if ($mode === 'momo_api') {
-                $moMoService->hoanTienQuaMoMo($hoanCoc, $request->user()->id);
-                NhatKyService::ghi($request->user()->id, 'refund_momo_api', 'hoan_coc', $hoanCoc->id, [], $request);
+            if ($mode === 'vnpay_sandbox') {
+                DB::transaction(function () use ($hoanCoc, $request): void {
+                    $now = Carbon::now('Asia/Ho_Chi_Minh');
+                    $maHoan = 'VNPREF' . $now->format('YmdHis') . $hoanCoc->id;
 
-                return back()->with('flash_success', 'Đã thực hiện hoàn cọc qua API MoMo.');
+                    $hoanCoc->update([
+                        'trang_thai' => HoanCoc::TRANG_THAI_DA_HOAN_CONG,
+                        'ma_hoan_tien_cong' => $maHoan,
+                        'nguoi_xu_ly_id' => $request->user()->id,
+                        'thoi_diem_hoan' => $now,
+                    ]);
+                    $hoanCoc->datSan->update([
+                        'trang_thai_hoan_coc' => DatSan::HOAN_COC_DA_HOAN,
+                    ]);
+                    NhatKyService::ghi($request->user()->id, 'refund_vnpay_sandbox', 'hoan_coc', $hoanCoc->id, [
+                        'ma_hoan_tien_cong' => $maHoan,
+                        'so_tien_hoan' => $hoanCoc->so_tien_hoan,
+                    ], $request);
+                });
+
+                return back()->with('flash_success', 'Đã xác nhận hoàn cọc đối soát qua VNPay Sandbox.');
             }
 
             DB::transaction(function () use ($hoanCoc, $request): void {

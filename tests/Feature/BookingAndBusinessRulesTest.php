@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\BangGia;
 use App\Models\DatSan;
+use App\Models\HoanCoc;
 use App\Models\KhoaSan;
 use App\Models\KhungGio;
 use App\Models\LichChiemCho;
@@ -12,7 +13,6 @@ use App\Models\NguoiDung;
 use App\Models\San;
 use App\Models\ThanhToan;
 use App\Services\DatSanService;
-use App\Services\MoMoService;
 use App\Services\ThongKeService;
 use Carbon\Carbon;
 use Database\Seeders\KhungGioBangGiaSeeder;
@@ -20,7 +20,6 @@ use Database\Seeders\SanTheThaoSeeder;
 use Database\Seeders\TaiKhoanSeeder;
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class BookingAndBusinessRulesTest extends TestCase
@@ -209,73 +208,47 @@ class BookingAndBusinessRulesTest extends TestCase
         $this->assertDatabaseHas('nhat_ky_hoat_dong', ['hanh_dong' => 'no_show_waived']);
     }
 
-    public function test_momo_ipn_verifies_signature_amount_and_prevents_duplicate_processing(): void
+    public function test_admin_refund_processing_for_vnpay_and_manual_modes(): void
     {
-        config([
-            'sportzone.momo.partner_code' => 'MOMO_TEST',
-            'sportzone.momo.access_key' => 'ACCESS_TEST',
-            'sportzone.momo.secret_key' => 'SECRET_TEST',
-        ]);
-
         $khach = NguoiDung::where('ten_dang_nhap', 'khach1')->firstOrFail();
+        $admin = NguoiDung::where('ten_dang_nhap', 'admin')->firstOrFail();
         $san = San::where('ma_san', 'BD01')->firstOrFail();
         $service = app(DatSanService::class);
         $ngay = Carbon::now('Asia/Ho_Chi_Minh')->addDays(6)->toDateString();
 
-        $don = $service->taoDonDatSan($khach, $san->id, $ngay, [12], null, 'momo');
-        $tt = ThanhToan::create([
+        $don = $service->taoDonDatSan($khach, $san->id, $ngay, [12], null, 'vnpay');
+        ThanhToan::create([
             'dat_san_id' => $don->id,
-            'ma_giao_dich' => $don->ma_don . '_01',
-            'request_id' => 'REQ_01',
-            'cong_thanh_toan' => ThanhToan::CONG_MOMO,
+            'ma_giao_dich' => 'VNP_' . $don->ma_don,
+            'request_id' => 'REQ_' . $don->ma_don,
+            'cong_thanh_toan' => ThanhToan::CONG_VNPAY,
             'loai_thanh_toan' => ThanhToan::LOAI_DAT_COC,
             'so_tien' => $don->tien_coc,
-            'trang_thai' => ThanhToan::TRANG_THAI_KHOI_TAO,
+            'trang_thai' => ThanhToan::TRANG_THAI_THANH_CONG,
+            'thoi_diem_thanh_toan' => Carbon::now('Asia/Ho_Chi_Minh'),
+        ]);
+        $don->update([
+            'tien_coc_da_thanh_toan' => $don->tien_coc,
+            'trang_thai' => DatSan::TRANG_THAI_DA_XAC_NHAN,
         ]);
 
-        $payload = [
-            'partnerCode' => 'MOMO_TEST',
-            'orderId' => $tt->ma_giao_dich,
-            'requestId' => 'REQ_01',
-            'amount' => (string) (int) $don->tien_coc,
-            'orderInfo' => 'Dat coc SportZone',
-            'orderType' => 'momo_wallet',
-            'transId' => '99887766',
-            'resultCode' => '0',
-            'message' => 'Successful.',
-            'payType' => 'qr',
-            'responseTime' => '1700000000',
-            'extraData' => '',
-        ];
+        // Khách hủy trước >= 24h -> tạo yêu cầu hoàn cọc theo phương thức VNPay Sandbox
+        $donDaHuy = $service->huyDonDatSan($don, $khach, 'Đội bạn xin dời lịch thi đấu');
+        $hoanCoc = $donDaHuy->hoanCoc;
+        $this->assertNotNull($hoanCoc);
+        $this->assertSame(HoanCoc::PHUONG_THUC_VNPAY, $hoanCoc->phuong_thuc);
+        $this->assertSame(HoanCoc::TRANG_THAI_CHO, $hoanCoc->trang_thai);
 
-        $rawHash = 'accessKey=ACCESS_TEST'
-            . '&amount=' . $payload['amount']
-            . '&extraData=' . $payload['extraData']
-            . '&message=' . $payload['message']
-            . '&orderId=' . $payload['orderId']
-            . '&orderInfo=' . $payload['orderInfo']
-            . '&orderType=' . $payload['orderType']
-            . '&partnerCode=' . $payload['partnerCode']
-            . '&payType=' . $payload['payType']
-            . '&requestId=' . $payload['requestId']
-            . '&responseTime=' . $payload['responseTime']
-            . '&resultCode=' . $payload['resultCode']
-            . '&transId=' . $payload['transId'];
-        $payload['signature'] = hash_hmac('sha256', $rawHash, 'SECRET_TEST');
+        // Quản trị viên xác nhận hoàn cọc qua đối soát VNPay Sandbox
+        $this->actingAs($admin)->post("/quan-tri/hoan-coc/{$hoanCoc->id}", [
+            'phuong_thuc' => 'vnpay_sandbox',
+        ])->assertRedirect();
 
-        // Sai chữ ký -> từ chối
-        $badPayload = $payload;
-        $badPayload['signature'] = 'tampered';
-        $this->postJson('/api/thanh-toan/momo/ipn', $badPayload)->assertStatus(400);
-
-        // Chữ ký hợp lệ -> ghi nhận 1 lần
-        $this->postJson('/api/thanh-toan/momo/ipn', $payload)->assertStatus(200);
-        $this->assertSame((int) $don->tien_coc, (int) $don->fresh()->tien_coc_da_thanh_toan);
-        $this->assertSame(DatSan::TRANG_THAI_DA_XAC_NHAN, $don->fresh()->trang_thai);
-
-        // Gọi IPN lặp lại -> idempotent, không cộng tiền 2 lần
-        $this->postJson('/api/thanh-toan/momo/ipn', $payload)->assertStatus(200);
-        $this->assertSame((int) $don->tien_coc, (int) $don->fresh()->tien_coc_da_thanh_toan);
+        $hoanCoc->refresh();
+        $this->assertSame(HoanCoc::TRANG_THAI_DA_HOAN_CONG, $hoanCoc->trang_thai);
+        $this->assertNotEmpty($hoanCoc->ma_hoan_tien_cong);
+        $this->assertSame(DatSan::HOAN_COC_DA_HOAN, $don->fresh()->trang_thai_hoan_coc);
+        $this->assertDatabaseHas('nhat_ky_hoat_dong', ['hanh_dong' => 'refund_vnpay_sandbox']);
     }
 
     public function test_admin_cannot_delete_court_type_with_existing_courts(): void

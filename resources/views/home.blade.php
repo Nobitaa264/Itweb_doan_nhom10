@@ -7,7 +7,7 @@
         <h1>Đặt sân thể thao trực tuyến nhanh chóng, minh bạch theo khung giờ</h1>
         <p>
             SportZone cung cấp {{ $tongSan }} sân thể thao chất lượng cao (Bóng đá mini, Cầu lông, Pickleball)
-            với {{ $tongKhungGio }} khung giờ linh hoạt từ 06:00 đến 22:00. Lịch trống cập nhật tức thời, chống đặt trùng tuyệt đối và hỗ trợ đặt cọc 50% qua MoMo.
+            với {{ $tongKhungGio }} khung giờ linh hoạt từ 06:00 đến 22:00. Lịch trống cập nhật tức thời, chống đặt trùng tuyệt đối và hỗ trợ đặt cọc 50% qua VNPay.
         </p>
         <div class="sz-hero-actions">
             <a class="sz-btn" href="{{ route('courts.index') }}">Xem lịch &amp; Đặt sân ngay</a>

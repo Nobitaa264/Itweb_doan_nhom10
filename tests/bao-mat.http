@@ -31,20 +31,9 @@ Accept: application/json
 
 {"san_id": 1, "ngay_dat_san": "2026-12-20", "khung_gio_ids": [12]}
 
-### 07 - Gửi IPN MoMo giả mạo chữ ký (400 Bad Request)
-POST {{baseUrl}}/api/thanh-toan/momo/ipn
-Content-Type: application/json
+### 07 - Gửi IPN VNPay giả mạo chữ ký (200 OK - RspCode 97 Invalid signature)
+GET {{baseUrl}}/api/payment/vnpay/ipn?vnp_Amount=15000000&vnp_ResponseCode=00&vnp_TmnCode=FAKE_TMN&vnp_TransactionNo=12345&vnp_TransactionStatus=00&vnp_TxnRef=VNP20261201FAKE&vnp_SecureHash=chu_ky_gia_mao
 Accept: application/json
-
-{
-    "partnerCode": "MOMO_FAKE",
-    "orderId": "SZ202612010001",
-    "requestId": "REQ_FAKE",
-    "amount": "1000",
-    "resultCode": "0",
-    "transId": "12345",
-    "signature": "chu_ky_gia_mao"
-}
 
 ### 08 - Truy cập tệp nhạy cảm .env (404 Not Found qua public/)
 GET {{baseUrl}}/.env

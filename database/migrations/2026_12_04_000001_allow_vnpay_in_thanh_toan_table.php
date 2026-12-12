@@ -21,7 +21,7 @@ return new class extends Migration
             }
         }
 
-        DB::statement("ALTER TABLE thanh_toan ADD CONSTRAINT chk_thanh_toan_cong CHECK (cong_thanh_toan IN ('momo', 'vnpay', 'tien_mat_tai_san'))");
+        DB::statement("ALTER TABLE thanh_toan ADD CONSTRAINT chk_thanh_toan_cong CHECK (cong_thanh_toan IN ('vnpay', 'tien_mat_tai_san'))");
     }
 
     public function down(): void
@@ -39,6 +39,6 @@ return new class extends Migration
             }
         }
 
-        DB::statement("ALTER TABLE thanh_toan ADD CONSTRAINT chk_thanh_toan_cong CHECK (cong_thanh_toan IN ('momo', 'tien_mat_tai_san'))");
+        DB::statement("ALTER TABLE thanh_toan ADD CONSTRAINT chk_thanh_toan_cong CHECK (cong_thanh_toan IN ('vnpay', 'tien_mat_tai_san'))");
     }
 };

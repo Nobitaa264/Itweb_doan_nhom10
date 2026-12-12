@@ -9,7 +9,7 @@ class HoanCoc extends Model
 {
     protected $table = 'hoan_coc';
 
-    public const PHUONG_THUC_MOMO = 'momo_api';
+    public const PHUONG_THUC_VNPAY = 'vnpay_sandbox';
     public const PHUONG_THUC_THU_CONG = 'chuyen_khoan_thu_cong';
     public const PHUONG_THUC_KHONG_HOAN = 'khong_hoan';
 

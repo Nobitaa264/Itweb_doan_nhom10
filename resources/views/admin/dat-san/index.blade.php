@@ -55,11 +55,11 @@
                                     <input type="hidden" name="phuong_thuc" value="ngoai_cong">
                                     <button class="sz-btn sz-btn-sm sz-btn-secondary" type="submit">Xác nhận đã hoàn ngoài cổng</button>
                                 </form>
-                                @if($don->hoanCoc->phuong_thuc === 'momo_api')
+                                @if($don->hoanCoc->phuong_thuc === 'vnpay_sandbox')
                                     <form method="post" action="{{ route('admin.hoan-coc.process', $don->hoanCoc) }}" class="sz-inline-form">
                                         @csrf
-                                        <input type="hidden" name="phuong_thuc" value="momo_api">
-                                        <button class="sz-btn sz-btn-sm" type="submit">Hoàn qua API MoMo</button>
+                                        <input type="hidden" name="phuong_thuc" value="vnpay_sandbox">
+                                        <button class="sz-btn sz-btn-sm" type="submit">Xác nhận hoàn qua VNPay</button>
                                     </form>
                                 @endif
                             @endif

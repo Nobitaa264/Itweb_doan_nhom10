@@ -38,7 +38,7 @@ class DatSanService
         string $ngayStr,
         array $khungGioIds,
         ?string $ghiChu = null,
-        string $phuongThucCoc = 'momo'
+        string $phuongThucCoc = 'vnpay'
     ): DatSan {
         if ($nguoiDung->biHanCheDatSan()) {
             throw new DomainException(
@@ -114,7 +114,7 @@ class DatSanService
                     throw new DomainException('Sân hoặc khung giờ bạn chọn đang bị khóa bảo trì.');
                 }
 
-                $trangThaiBanDau = in_array($phuongThucCoc, ['vnpay', 'momo'], true)
+                $trangThaiBanDau = $phuongThucCoc === 'vnpay'
                     ? DatSan::TRANG_THAI_CHO_COC
                     : DatSan::TRANG_THAI_CHO_XAC_NHAN;
 
@@ -166,8 +166,8 @@ class DatSanService
                     'tu_trang_thai' => null,
                     'den_trang_thai' => $trangThaiBanDau,
                     'nguoi_thuc_hien_id' => $taiKhoan->id,
-                    'ghi_chu' => in_array($phuongThucCoc, ['vnpay', 'momo'], true)
-                        ? 'Khởi tạo đơn đặt sân, chờ thanh toán cọc trực tuyến (' . strtoupper($phuongThucCoc) . ')'
+                    'ghi_chu' => $phuongThucCoc === 'vnpay'
+                        ? 'Khởi tạo đơn đặt sân, chờ thanh toán cọc trực tuyến (VNPAY)'
                         : 'Tạo đơn đặt sân, chờ xác nhận và thu cọc',
                     'created_at' => $now,
                 ]);
@@ -256,8 +256,8 @@ class DatSanService
                         'thanh_toan_id' => $thanhToanCoc?->id,
                         'so_tien_coc' => $daCoc,
                         'so_tien_hoan' => $soTienHoan,
-                        'phuong_thuc' => $thanhToanCoc?->cong_thanh_toan === ThanhToan::CONG_MOMO
-                            ? HoanCoc::PHUONG_THUC_MOMO
+                        'phuong_thuc' => $thanhToanCoc?->cong_thanh_toan === ThanhToan::CONG_VNPAY
+                            ? HoanCoc::PHUONG_THUC_VNPAY
                             : HoanCoc::PHUONG_THUC_THU_CONG,
                         'trang_thai' => HoanCoc::TRANG_THAI_CHO,
                         'ly_do' => 'Hủy trước giờ chơi >= 24h: ' . $lyDo,

@@ -33,7 +33,7 @@ Hệ thống quản lý và đặt sân thể thao trực tuyến theo khung gi�
 ### 1.2. Cấu trúc thư mục MVC chuẩn Laravel
 
 - `app/Models`: 16 lớp Eloquent Model ánh xạ đầy đủ các bảng nghiệp vụ (`San`, `LoaiSan`, `KhungGio`, `BangGia`, `KhoaSan`, `DatSan`, `ChiTietDatSan`, `LichChiemCho`, `ThanhToan`, `HoanCoc`, `LichSuTrangThaiDatSan`, `LichSuVangMat`, `DanhGia`, `NguoiDung`, `TienIch`, `NhatKyHoatDong`).
-- `app/Services`: Tách biệt toàn bộ xử lý nghiệp vụ cốt lõi khỏi Controller (`DatSanService`, `BangGiaService`, `VNPayService`, `MoMoService`, `ThongKeService`, `NhatKyService`).
+- `app/Services`: Tách biệt toàn bộ xử lý nghiệp vụ cốt lõi khỏi Controller (`DatSanService`, `BangGiaService`, `VNPayService`, `LichSanService`, `ImageUploadService`, `ThongKeService`, `NhatKyService`).
 - `app/Policies` & `app/Http/Middleware`: Kiểm soát phân quyền theo vai trò (`EnsureUserHasRole`), quyền sở hữu đơn đặt sân (`DatSanPolicy`) và tiêu đề bảo mật (`SecurityHeaders`).
 - `app/Http/Controllers`: Điều phối luồng Web (`HomeController`, `SanController`, `AuthController`, `DatSanController`, `ThanhToanVNPayController`, nhóm `NhanVien\...`, nhóm `Admin\...`) và REST API (`Api\SanApiController`, `Api\DatSanApiController`).
 - `database/migrations` & `database/seeders`: Khởi tạo 100% lược đồ CSDL có khóa chính, khóa ngoại, `UNIQUE`, `CHECK`, chỉ mục tìm kiếm và dữ liệu mô phỏng (30 sân thể thao, 16 khung giờ, 96 mức giá, tài khoản các vai trò, đơn đặt và đánh giá mẫu).

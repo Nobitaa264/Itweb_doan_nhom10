@@ -9,7 +9,6 @@ class ThanhToan extends Model
 {
     protected $table = 'thanh_toan';
 
-    public const CONG_MOMO = 'momo';
     public const CONG_VNPAY = 'vnpay';
     public const CONG_TIEN_MAT = 'tien_mat_tai_san';
 
