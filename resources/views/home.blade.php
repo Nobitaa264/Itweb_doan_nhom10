@@ -100,11 +100,11 @@
             <h2 id="tieu-de-danh-gia" class="sz-section-title">Nhận xét từ khách hàng đã trải nghiệm</h2>
             <div class="sz-grid sz-grid-3">
                 @foreach($danhGiaMoi as $dg)
-                    <article class="sz-card">
+                    <div class="sz-card">
                         <p class="sz-price">{{ $dg->so_sao }}/5 ★ — {{ $dg->san->ten }}</p>
                         <p>{{ $dg->noi_dung }}</p>
                         <p class="sz-meta">Bởi {{ $dg->nguoiDung->ho_ten }} · {{ $dg->created_at->format('d/m/Y') }}</p>
-                    </article>
+                    </div>
                 @endforeach
             </div>
         </section>

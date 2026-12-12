@@ -23,7 +23,7 @@
             <p>{{ $san->mo_ta }}</p>
 
             @if($san->tienIchs->isNotEmpty())
-                <h3>Tiện ích đi kèm</h3>
+                <h2 class="sz-section-title">Tiện ích đi kèm</h2>
                 <div class="sz-tags">
                     @foreach($san->tienIchs as $ti)
                         <span class="sz-badge sz-badge-muted">{{ $ti->ten }}</span>
@@ -102,7 +102,7 @@
         </div>
 
         <form id="form-dat-san" method="post" action="{{ route('bookings.store') }}">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             <input type="hidden" name="san_id" value="{{ $san->id }}">
             <input type="hidden" id="ngay_dat_san_hidden" name="ngay_dat_san" value="{{ $ngayChon }}">
 
@@ -181,14 +181,14 @@
             <p class="sz-meta">Chưa có đánh giá nào cho sân này.</p>
         @else
             @foreach($danhGias as $dg)
-                <article class="sz-card">
+                <div class="sz-card">
                     <p class="sz-price">{{ $dg->so_sao }}/5 ★ — {{ $dg->nguoiDung->ho_ten }}</p>
                     <p>{{ $dg->noi_dung }}</p>
                     <p class="sz-meta">{{ $dg->created_at->format('d/m/Y H:i') }}</p>
                     @if($dg->phan_hoi_quan_tri)
                         <p class="sz-meta"><strong>Phản hồi từ chủ sân:</strong> {{ $dg->phan_hoi_quan_tri }}</p>
                     @endif
-                </article>
+                </div>
             @endforeach
             <div class="sz-pagination">{{ $danhGias->links() }}</div>
         @endif

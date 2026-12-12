@@ -1,14 +1,14 @@
 @if ($paginator->hasPages())
     <nav aria-label="Phân trang">
         @if ($paginator->onFirstPage())
-            <span aria-disabled="true">&laquo; Trước</span>
+            <span>&laquo; Trước</span>
         @else
             <a href="{{ $paginator->previousPageUrl() }}" rel="prev">&laquo; Trước</a>
         @endif
 
         @foreach ($elements as $element)
             @if (is_string($element))
-                <span aria-disabled="true">{{ $element }}</span>
+                <span>{{ $element }}</span>
             @endif
 
             @if (is_array($element))
@@ -25,7 +25,7 @@
         @if ($paginator->hasMorePages())
             <a href="{{ $paginator->nextPageUrl() }}" rel="next">Sau &raquo;</a>
         @else
-            <span aria-disabled="true">Sau &raquo;</span>
+            <span>Sau &raquo;</span>
         @endif
     </nav>
 @endif

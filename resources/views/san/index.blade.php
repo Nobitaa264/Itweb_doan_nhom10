@@ -61,7 +61,7 @@
             </div>
 
             <div class="sz-field">
-                <label for="btn-xoa-loc">&nbsp;</label>
+                <span aria-hidden="true">&nbsp;</span>
                 <a id="btn-xoa-loc" class="sz-btn sz-btn-secondary" href="{{ route('courts.index') }}">Đặt lại</a>
             </div>
         </form>
