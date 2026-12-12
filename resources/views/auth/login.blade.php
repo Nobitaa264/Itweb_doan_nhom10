@@ -6,7 +6,7 @@
     <div class="sz-auth-box sz-card">
         <h1 class="sz-page-title">Đăng nhập SportZone</h1>
         <form method="post" action="{{ route('login.post') }}">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             <div class="sz-field">
                 <label for="ten_dang_nhap">Tên đăng nhập hoặc Email</label>
                 <input

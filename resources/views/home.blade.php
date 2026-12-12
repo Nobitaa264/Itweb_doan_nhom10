@@ -42,7 +42,7 @@
                 </select>
             </div>
             <div class="sz-field">
-                <label for="home_submit">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="home_submit" class="sz-btn" type="submit">Tìm kiếm sân</button>
             </div>
         </form>
@@ -70,7 +70,7 @@
         </div>
     </section>
 
-    <section aria-labelledby="tieu-de-san-noi-bat" class="sz-main">
+    <section aria-labelledby="tieu-de-san-noi-bat" class="sz-section-gap">
         <h2 id="tieu-de-san-noi-bat" class="sz-section-title">Một số sân nổi bật</h2>
         <div class="sz-grid sz-grid-3">
             @foreach($sanNoiBat as $san)

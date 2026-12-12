@@ -17,51 +17,51 @@
                 <input class="sz-input" type="date" id="den_ngay" name="den_ngay" value="{{ $thongKe['den_ngay'] }}">
             </div>
             <div class="sz-field">
-                <label for="btn-thong-ke">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="btn-thong-ke" class="sz-btn" type="submit">Xem thống kê</button>
             </div>
         </form>
     </section>
 
     <div class="sz-grid sz-grid-4">
-        <article class="sz-kpi">
+        <div class="sz-kpi">
             <p class="sz-kpi-label">Doanh thu thực nhận (đã trừ hoàn)</p>
             <p class="sz-kpi-value">{{ number_format((float) $thongKe['doanh_thu_rong'], 0, ',', '.') }} ₫</p>
             <small class="sz-meta">Thực thu: {{ number_format((float) $thongKe['tong_thuc_thu'], 0, ',', '.') }} ₫ · Đã hoàn: {{ number_format((float) $thongKe['tong_da_hoan'], 0, ',', '.') }} ₫</small>
-        </article>
-        <article class="sz-kpi">
+        </div>
+        <div class="sz-kpi">
             <p class="sz-kpi-label">Tiền cọc thực nhận</p>
             <p class="sz-kpi-value">{{ number_format((float) $thongKe['tien_coc_thuc_nhan'], 0, ',', '.') }} ₫</p>
             <small class="sz-meta">Giá trị đơn hợp lệ: {{ number_format((float) $thongKe['tong_gia_tri_dat_san'], 0, ',', '.') }} ₫</small>
-        </article>
-        <article class="sz-kpi">
+        </div>
+        <div class="sz-kpi">
             <p class="sz-kpi-label">Tổng lượt đặt sân</p>
             <p class="sz-kpi-value">{{ $thongKe['tong_luot_dat'] }}</p>
             <small class="sz-meta">Hoàn thành: {{ $thongKe['luot_hoan_thanh'] }} · Hủy: {{ $thongKe['luot_huy'] }} · Vắng: {{ $thongKe['luot_vang'] }}</small>
-        </article>
-        <article class="sz-kpi">
+        </div>
+        <div class="sz-kpi">
             <p class="sz-kpi-label">Tỷ lệ lấp đầy chung</p>
             <p class="sz-kpi-value">{{ $thongKe['ty_le_lap_day'] }}%</p>
             <small class="sz-meta">Tính trên tổng khung giờ khả dụng</small>
-        </article>
+        </div>
     </div>
 
     <div
         id="dashboard-charts-data"
-        class="sz-grid sz-grid-2 sz-main"
+        class="sz-grid sz-grid-2 sz-section-gap"
         data-charts="{{ json_encode(['daily' => $thongKe['doanh_thu_theo_ngay'], 'slots' => $thongKe['su_dung_theo_khung_gio']]) }}"
     >
         <section class="sz-card">
             <h2 class="sz-section-title">Biểu đồ doanh thu &amp; số đơn theo ngày</h2>
             <div class="sz-chart-box">
-                <canvas id="chart-daily-revenue"></canvas>
+                <canvas id="chart-daily-revenue" role="img" aria-label="Biểu đồ doanh thu và số đơn theo ngày"></canvas>
             </div>
         </section>
 
         <section class="sz-card">
             <h2 class="sz-section-title">Biểu đồ tỷ lệ sử dụng theo khung giờ</h2>
             <div class="sz-chart-box">
-                <canvas id="chart-slot-utilization"></canvas>
+                <canvas id="chart-slot-utilization" role="img" aria-label="Biểu đồ tỷ lệ sử dụng theo khung giờ"></canvas>
             </div>
         </section>
     </div>

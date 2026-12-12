@@ -6,7 +6,7 @@
     <div class="sz-auth-box sz-card">
         <h1 class="sz-page-title">Đăng ký tài khoản SportZone</h1>
         <form id="form-register" method="post" action="{{ route('register.post') }}">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             <div class="sz-field">
                 <label for="ho_ten">Họ và tên</label>
                 <input class="sz-input" type="text" id="ho_ten" name="ho_ten" value="{{ old('ho_ten') }}" maxlength="100" required>

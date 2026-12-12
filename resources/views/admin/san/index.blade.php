@@ -10,7 +10,7 @@
         <div class="sz-hero-actions">
             <a class="sz-btn" href="{{ route('admin.san.create') }}">+ Thêm sân mới</a>
         </div>
-        <form method="get" action="{{ route('admin.san.index') }}" class="sz-form-grid sz-form-grid-4 sz-main">
+        <form method="get" action="{{ route('admin.san.index') }}" class="sz-form-grid sz-form-grid-4 sz-section-gap">
             <div class="sz-field">
                 <label for="admin_san_q">Tìm mã hoặc tên sân</label>
                 <input class="sz-input" type="search" id="admin_san_q" name="q" value="{{ $q }}">
@@ -25,7 +25,7 @@
                 </select>
             </div>
             <div class="sz-field">
-                <label for="admin_san_loc">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="admin_san_loc" class="sz-btn" type="submit">Lọc</button>
             </div>
         </form>
@@ -59,7 +59,7 @@
                             <a class="sz-btn sz-btn-sm sz-btn-secondary" href="{{ route('courts.show', $san) }}">Xem</a>
                             <a class="sz-btn sz-btn-sm" href="{{ route('admin.san.edit', $san) }}">Sửa</a>
                             <form method="post" action="{{ route('admin.san.destroy', $san) }}" class="sz-inline-form" data-confirm="Bạn chắc chắn muốn xóa sân {{ $san->ma_san }}?">
-                                @csrf
+                                <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                 @method('DELETE')
                                 <button class="sz-btn sz-btn-sm sz-btn-danger" type="submit">Xóa</button>
                             </form>

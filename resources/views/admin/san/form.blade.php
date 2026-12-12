@@ -12,7 +12,7 @@
             action="{{ $isEdit ? route('admin.san.update', $san) : route('admin.san.store') }}"
             enctype="multipart/form-data"
         >
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             @if($isEdit) @method('PUT') @endif
 
             <div class="sz-form-grid sz-form-grid-2">
@@ -69,9 +69,9 @@
             </div>
 
             <div class="sz-field">
-                <label>Tiện ích sân</label>
+                <span class="sz-field-label" id="nhan-tien-ich">Tiện ích sân</span>
                 @php $selectedTi = old('tien_ich_ids', $san->tienIchs?->pluck('id')->all() ?? []); @endphp
-                <div class="sz-tags">
+                <div class="sz-tags" role="group" aria-labelledby="nhan-tien-ich">
                     @foreach($tienIchs as $ti)
                         <label>
                             <input type="checkbox" name="tien_ich_ids[]" value="{{ $ti->id }}" {{ in_array($ti->id, $selectedTi) ? 'checked' : '' }}>

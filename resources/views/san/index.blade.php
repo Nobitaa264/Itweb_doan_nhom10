@@ -56,12 +56,12 @@
             </div>
 
             <div class="sz-field">
-                <label for="btn-loc">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="btn-loc" class="sz-btn" type="submit">Áp dụng bộ lọc</button>
             </div>
 
             <div class="sz-field">
-                <span aria-hidden="true">&nbsp;</span>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <a id="btn-xoa-loc" class="sz-btn sz-btn-secondary" href="{{ route('courts.index') }}">Đặt lại</a>
             </div>
         </form>

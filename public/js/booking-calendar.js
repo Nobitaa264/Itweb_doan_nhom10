@@ -118,8 +118,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 slotGrid.replaceChildren();
                 data.khung_gio.forEach((slot) => {
-                    const label = document.createElement('label');
-                    label.className = `sz-slot-item is-${slot.trang_thai}`;
+                    const card = document.createElement(slot.co_the_dat ? 'label' : 'div');
+                    card.className = `sz-slot-item is-${slot.trang_thai}`;
 
                     const head = document.createElement('span');
                     head.className = 'sz-slot-head';
@@ -151,10 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     };
                     state.textContent = stateMap[slot.trang_thai] || slot.trang_thai;
 
-                    label.appendChild(head);
-                    label.appendChild(price);
-                    label.appendChild(state);
-                    slotGrid.appendChild(label);
+                    card.appendChild(head);
+                    card.appendChild(price);
+                    card.appendChild(state);
+                    slotGrid.appendChild(card);
                 });
 
                 bindSlotListeners();

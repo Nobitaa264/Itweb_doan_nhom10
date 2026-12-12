@@ -25,7 +25,7 @@
                 <input class="sz-input" type="search" id="staff_q" name="q" value="{{ $tuKhoa }}">
             </div>
             <div class="sz-field">
-                <label for="staff_loc">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="staff_loc" class="sz-btn" type="submit">Lọc danh sách</button>
             </div>
         </form>
@@ -74,29 +74,29 @@
                                 <td>
                                     @if($don->trang_thai === 'cho_xac_nhan')
                                         <form method="post" action="{{ route('staff.bookings.status', $don) }}" class="sz-inline-form">
-                                            @csrf
+                                            <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="trang_thai_moi" value="da_xac_nhan">
                                             <button class="sz-btn sz-btn-sm" type="submit">Xác nhận đơn</button>
                                         </form>
                                         <form method="post" action="{{ route('staff.bookings.status', $don) }}" class="sz-inline-form" data-confirm="Hủy đơn chờ xác nhận này?">
-                                            @csrf
+                                            <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="trang_thai_moi" value="da_huy">
                                             <button class="sz-btn sz-btn-sm sz-btn-danger" type="submit">Hủy</button>
                                         </form>
                                     @elseif($don->trang_thai === 'da_xac_nhan')
                                         <form method="post" action="{{ route('staff.bookings.status', $don) }}" class="sz-inline-form">
-                                            @csrf
+                                            <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="trang_thai_moi" value="da_nhan_san">
                                             <button class="sz-btn sz-btn-sm" type="submit">Khách đã đến</button>
                                         </form>
                                         <form method="post" action="{{ route('staff.bookings.status', $don) }}" class="sz-inline-form" data-confirm="Ghi nhận khách vắng mặt? Nếu đạt 3 lần tài khoản sẽ bị hạn chế đặt sân.">
-                                            @csrf
+                                            <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="trang_thai_moi" value="vang_mat">
                                             <button class="sz-btn sz-btn-sm sz-btn-danger" type="submit">Vắng mặt</button>
                                         </form>
                                     @elseif($don->trang_thai === 'da_nhan_san')
                                         <form method="post" action="{{ route('staff.bookings.status', $don) }}" class="sz-inline-form">
-                                            @csrf
+                                            <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="trang_thai_moi" value="hoan_thanh">
                                             <button class="sz-btn sz-btn-sm" type="submit">Hoàn thành &amp; Thu phần còn lại</button>
                                         </form>

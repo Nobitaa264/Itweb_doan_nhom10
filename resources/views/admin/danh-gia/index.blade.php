@@ -26,7 +26,7 @@
                         <td>{{ $dg->hien_thi ? 'Đang hiển thị' : 'Đã ẩn' }}</td>
                         <td>
                             <form method="post" action="{{ route('admin.danh-gia.toggle', $dg) }}" class="sz-form-grid sz-form-grid-2">
-                                @csrf
+                                <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                 <input class="sz-input" type="text" name="phan_hoi_quan_tri" value="{{ $dg->phan_hoi_quan_tri }}" placeholder="Phản hồi của chủ sân..." aria-label="Phản hồi đánh giá {{ $dg->id }}">
                                 <button class="sz-btn sz-btn-sm" type="submit">{{ $dg->hien_thi ? 'Lưu & Ẩn/Hiện' : 'Hiện lại' }}</button>
                             </form>

@@ -9,7 +9,7 @@
     <section class="sz-card">
         <h2 class="sz-section-title">Thêm tài khoản Nhân viên / Quản trị</h2>
         <form method="post" action="{{ route('admin.nguoi-dung.store-staff') }}" class="sz-form-grid sz-form-grid-4">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             <div class="sz-field">
                 <label for="st_ho_ten">Họ tên</label>
                 <input class="sz-input" type="text" id="st_ho_ten" name="ho_ten" required>
@@ -38,7 +38,7 @@
                 </select>
             </div>
             <div class="sz-field">
-                <label for="st_submit">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="st_submit" class="sz-btn" type="submit">Tạo tài khoản</button>
             </div>
         </form>
@@ -65,7 +65,7 @@
                         <td>{{ $nd->so_lan_vang_hieu_luc }}</td>
                         <td>
                             <form method="post" action="{{ route('admin.nguoi-dung.status', $nd) }}" class="sz-form-grid sz-form-grid-2">
-                                @csrf
+                                <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                 <select class="sz-select" name="trang_thai" aria-label="Trạng thái {{ $nd->ten_dang_nhap }}">
                                     <option value="hoat_dong" {{ $nd->trang_thai === 'hoat_dong' ? 'selected' : '' }}>Hoạt động</option>
                                     <option value="han_che_dat_san" {{ $nd->trang_thai === 'han_che_dat_san' ? 'selected' : '' }}>Hạn chế đặt sân</option>
@@ -112,8 +112,8 @@
                             <td>
                                 @if(!$vm->duoc_mien)
                                     <form method="post" action="{{ route('admin.vang-mat.waive', $vm) }}" class="sz-form-grid sz-form-grid-2">
-                                        @csrf
-                                        <input class="sz-input" type="text" name="ly_do_mien" placeholder="Lý do miễn trừ..." required minlength="5">
+                                        <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                                        <input class="sz-input" type="text" name="ly_do_mien" placeholder="Lý do miễn trừ..." aria-label="Lý do miễn trừ cho đơn {{ $vm->datSan->ma_don }}" required minlength="5">
                                         <button class="sz-btn sz-btn-sm sz-btn-secondary" type="submit">Miễn trừ</button>
                                     </form>
                                 @endif

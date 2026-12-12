@@ -89,7 +89,7 @@
                 >
             </div>
             <div class="sz-field">
-                <label for="btn-xem-ngay">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="btn-xem-ngay" type="submit" class="sz-btn sz-btn-secondary">Tải lịch ngày</button>
             </div>
         </form>
@@ -108,7 +108,8 @@
 
             <div id="slot-grid" class="sz-slot-grid">
                 @foreach($luoiLich as $slot)
-                    <label class="sz-slot-item is-{{ $slot['trang_thai'] }}">
+                    @php $slotTag = $slot['co_the_dat'] ? 'label' : 'div'; @endphp
+                    <{{ $slotTag }} class="sz-slot-item is-{{ $slot['trang_thai'] }}">
                         <span class="sz-slot-head">
                             @if($slot['co_the_dat'])
                                 <input
@@ -136,7 +137,7 @@
                                 Đã qua giờ
                             @endif
                         </span>
-                    </label>
+                    </{{ $slotTag }}>
                 @endforeach
             </div>
 

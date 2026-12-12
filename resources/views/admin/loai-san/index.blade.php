@@ -9,7 +9,7 @@
     <section class="sz-card">
         <h2 class="sz-section-title">Thêm loại sân mới</h2>
         <form method="post" action="{{ route('admin.loai-san.store') }}" class="sz-form-grid sz-form-grid-4">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             <div class="sz-field">
                 <label for="ls_ma">Mã loại</label>
                 <input class="sz-input" type="text" id="ls_ma" name="ma" value="{{ old('ma') }}" required placeholder="VD: TENNIS">
@@ -23,7 +23,7 @@
                 <input class="sz-input" type="text" id="ls_mota" name="mo_ta" value="{{ old('mo_ta') }}">
             </div>
             <div class="sz-field">
-                <label for="ls_add">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="ls_add" class="sz-btn" type="submit">Thêm loại sân</button>
             </div>
         </form>
@@ -51,7 +51,7 @@
                         <td>{{ $ls->sans_count }}</td>
                         <td>
                             <form method="post" action="{{ route('admin.loai-san.update', $ls) }}" class="sz-form-grid sz-form-grid-2">
-                                @csrf
+                                <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                 @method('PUT')
                                 <input class="sz-input" type="text" name="ma" value="{{ $ls->ma }}" aria-label="Mã loại {{ $ls->id }}" required>
                                 <input class="sz-input" type="text" name="ten" value="{{ $ls->ten }}" aria-label="Tên loại {{ $ls->id }}" required>
@@ -65,7 +65,7 @@
                         </td>
                         <td>
                             <form method="post" action="{{ route('admin.loai-san.destroy', $ls) }}" data-confirm="Xóa loại sân {{ $ls->ten }}?">
-                                @csrf
+                                <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                 @method('DELETE')
                                 <button class="sz-btn sz-btn-sm sz-btn-danger" type="submit">Xóa</button>
                             </form>

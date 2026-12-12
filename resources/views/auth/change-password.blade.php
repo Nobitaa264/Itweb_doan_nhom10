@@ -18,7 +18,7 @@
         <section class="sz-card">
             <h2 class="sz-section-title">Đổi mật khẩu</h2>
             <form method="post" action="{{ route('password.update') }}">
-                @csrf
+                <input type="hidden" name="_token" value="{{ csrf_token() }}">
                 <div class="sz-field">
                     <label for="mat_khau_hien_tai">Mật khẩu hiện tại</label>
                     <input class="sz-input" type="password" id="mat_khau_hien_tai" name="mat_khau_hien_tai" required>

@@ -26,7 +26,7 @@
                 </select>
             </div>
             <div class="sz-field">
-                <label for="btn-loc-don">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="btn-loc-don" class="sz-btn sz-btn-sm" type="submit">Lọc đơn</button>
             </div>
         </form>

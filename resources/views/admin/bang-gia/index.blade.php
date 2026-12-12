@@ -19,7 +19,7 @@
     <section class="sz-card">
         <h2 class="sz-section-title">Cập nhật nhanh đơn giá</h2>
         <form method="post" action="{{ route('admin.bang-gia.save') }}" class="sz-form-grid sz-form-grid-4">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             <input type="hidden" name="loai_san_id" value="{{ $loaiSanId }}">
             <div class="sz-field">
                 <label for="bg_kg">Khung giờ</label>
@@ -41,7 +41,7 @@
                 <input class="sz-input" type="number" id="bg_gia" name="don_gia" min="10000" step="1000" required>
             </div>
             <div class="sz-field">
-                <label for="bg_save">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="bg_save" class="sz-btn" type="submit">Lưu bảng giá</button>
             </div>
         </form>

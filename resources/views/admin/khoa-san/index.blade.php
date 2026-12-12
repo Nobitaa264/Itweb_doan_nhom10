@@ -9,7 +9,7 @@
     <section class="sz-card">
         <h2 class="sz-section-title">Tạo lịch khóa bảo trì</h2>
         <form method="post" action="{{ route('admin.khoa-san.store') }}" class="sz-form-grid sz-form-grid-4">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             <div class="sz-field">
                 <label for="ks_san">Sân</label>
                 <select class="sz-select" id="ks_san" name="san_id" required>
@@ -68,7 +68,7 @@
                         <td>
                             @if($ks->trang_thai === 'dang_khoa')
                                 <form method="post" action="{{ route('admin.khoa-san.unlock', $ks) }}">
-                                    @csrf
+                                    <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                     <button class="sz-btn sz-btn-sm sz-btn-secondary" type="submit">Mở khóa</button>
                                 </form>
                             @endif

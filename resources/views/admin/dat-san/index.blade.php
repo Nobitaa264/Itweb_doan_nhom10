@@ -18,7 +18,7 @@
                 </select>
             </div>
             <div class="sz-field">
-                <label for="ad_loc">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="ad_loc" class="sz-btn" type="submit">Lọc</button>
             </div>
         </form>
@@ -51,13 +51,13 @@
                             {{ $nhanHoanCoc[$don->trang_thai_hoan_coc] ?? $don->trang_thai_hoan_coc }}
                             @if($don->hoanCoc && $don->hoanCoc->trang_thai === 'cho_xu_ly')
                                 <form method="post" action="{{ route('admin.hoan-coc.process', $don->hoanCoc) }}" class="sz-inline-form">
-                                    @csrf
+                                    <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="phuong_thuc" value="ngoai_cong">
                                     <button class="sz-btn sz-btn-sm sz-btn-secondary" type="submit">Xác nhận đã hoàn ngoài cổng</button>
                                 </form>
                                 @if($don->hoanCoc->phuong_thuc === 'vnpay_sandbox')
                                     <form method="post" action="{{ route('admin.hoan-coc.process', $don->hoanCoc) }}" class="sz-inline-form">
-                                        @csrf
+                                        <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                         <input type="hidden" name="phuong_thuc" value="vnpay_sandbox">
                                         <button class="sz-btn sz-btn-sm" type="submit">Xác nhận hoàn qua VNPay</button>
                                     </form>

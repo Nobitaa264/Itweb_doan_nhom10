@@ -9,7 +9,7 @@
     <section class="sz-card">
         <h2 class="sz-section-title">Thêm khung giờ mới</h2>
         <form method="post" action="{{ route('admin.khung-gio.store') }}" class="sz-form-grid sz-form-grid-4">
-            @csrf
+            <input type="hidden" name="_token" value="{{ csrf_token() }}">
             <div class="sz-field">
                 <label for="kg_ma">Mã khung</label>
                 <input class="sz-input" type="text" id="kg_ma" name="ma" placeholder="KG_22_23" required>
@@ -35,7 +35,7 @@
                 <input type="checkbox" id="kg_vang" name="la_gio_vang" value="1">
             </div>
             <div class="sz-field">
-                <label for="kg_submit">&nbsp;</label>
+                <span class="sz-field-spacer" aria-hidden="true">&nbsp;</span>
                 <button id="kg_submit" class="sz-btn" type="submit">Thêm khung giờ</button>
             </div>
         </form>
@@ -59,7 +59,7 @@
                         <td>{{ substr($kg->gio_bat_dau, 0, 5) }} - {{ substr($kg->gio_ket_thuc, 0, 5) }}</td>
                         <td>
                             <form method="post" action="{{ route('admin.khung-gio.update', $kg) }}" class="sz-form-grid sz-form-grid-4">
-                                @csrf
+                                <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                 @method('PUT')
                                 <input class="sz-input" type="text" name="ten" value="{{ $kg->ten }}" aria-label="Tên khung {{ $kg->id }}" required>
                                 <label><input type="checkbox" name="la_gio_vang" value="1" {{ $kg->la_gio_vang ? 'checked' : '' }}> Giờ vàng</label>

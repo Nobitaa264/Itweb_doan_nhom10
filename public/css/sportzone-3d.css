@@ -97,7 +97,8 @@ body {
 }
 
 .sz-brand-badge {
-    background: linear-gradient(135deg, var(--sz-primary-bright), var(--sz-accent));
+    background-color: #0369a1;
+    background-image: linear-gradient(135deg, #0369a1 0%, #047857 100%);
     color: #ffffff;
     padding: 0.22rem 0.6rem;
     border-radius: 8px;
@@ -125,7 +126,8 @@ body {
 }
 
 .sz-nav-link.is-active {
-    background: linear-gradient(135deg, var(--sz-primary-bright), var(--sz-primary-dark));
+    background-color: var(--sz-primary);
+    background-image: linear-gradient(135deg, var(--sz-primary) 0%, var(--sz-primary-dark) 100%);
     color: #ffffff;
     box-shadow: 0 4px 14px rgba(2, 132, 199, 0.42);
 }
@@ -281,11 +283,12 @@ body {
     border-color: #fca5a5;
 }
 
-/* 4. Buttons 3D Tactile & Shimmer */
+/* 4. Buttons 3D Tactile & Shimmer (WCAG AA >= 5.9:1 contrast) */
 .sz-btn {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, var(--sz-primary-bright) 0%, var(--sz-primary-dark) 100%);
+    background-color: var(--sz-primary);
+    background-image: linear-gradient(135deg, var(--sz-primary) 0%, var(--sz-primary-dark) 100%);
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: 10px;
     box-shadow:
@@ -309,7 +312,8 @@ body {
 }
 
 .sz-btn:hover {
-    background: linear-gradient(135deg, #0ea5e9 0%, var(--sz-primary) 100%);
+    background-color: var(--sz-primary-bright);
+    background-image: linear-gradient(135deg, var(--sz-primary-bright) 0%, var(--sz-primary-dark) 100%);
     transform: translateY(-2px);
     box-shadow:
         0 12px 24px -6px rgba(6, 182, 212, 0.52),
@@ -327,7 +331,8 @@ body {
 }
 
 .sz-btn-secondary {
-    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    background-color: #ffffff;
+    background-image: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
     color: var(--sz-text);
     border: 1px solid #cbd5e1;
     box-shadow:
@@ -337,14 +342,17 @@ body {
 }
 
 .sz-btn-secondary:hover {
-    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+    background-color: #f8fafc;
+    background-image: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
     color: var(--sz-primary-dark);
     border-color: #94a3b8;
     box-shadow: 0 8px 16px -4px rgba(15, 23, 42, 0.14), 0 2px 0 #94a3b8;
 }
 
 .sz-btn-danger {
-    background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    background-color: #b91c1c;
+    background-image: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+    color: #ffffff;
     border-color: rgba(255, 255, 255, 0.2);
     box-shadow:
         0 6px 16px -4px rgba(185, 28, 28, 0.45),
@@ -353,8 +361,32 @@ body {
 }
 
 .sz-btn-danger:hover {
-    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    background-color: #991b1b;
+    background-image: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    color: #ffffff;
     box-shadow: 0 10px 22px -5px rgba(220, 38, 38, 0.5), 0 3px 0 #7f1d1d;
+}
+
+p a:not(.sz-btn):not(.sz-badge),
+.sz-alert a:not(.sz-btn) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.sz-field-label {
+    font-weight: 600;
+    font-size: 0.93rem;
+}
+
+.sz-field-spacer {
+    display: block;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    user-select: none;
+}
+
+.sz-section-gap {
+    margin: 1.25rem 0;
 }
 
 /* 5. Inputs, Selects & Booking Form Glass UI */

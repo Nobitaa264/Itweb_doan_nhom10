@@ -75,7 +75,7 @@
 
                     <li>
                         <form method="post" action="{{ route('logout') }}" class="sz-inline-form">
-                            @csrf
+                            <input type="hidden" name="_token" value="{{ csrf_token() }}">
                             <button type="submit" class="sz-btn-nav-logout">Đăng xuất</button>
                         </form>
                     </li>

@@ -57,7 +57,7 @@
                     @if($vnpayDaCauHinh)
                         <p class="sz-meta">Bạn sẽ được chuyển sang cổng thanh toán VNPay Sandbox để thanh toán tiền cọc 50%. Trạng thái đơn chỉ cập nhật sau khi IPN VNPay xác nhận chữ ký hợp lệ.</p>
                         <form method="post" action="{{ route('vnpay.pay', $datSan) }}">
-                            @csrf
+                            <input type="hidden" name="_token" value="{{ csrf_token() }}">
                             <button type="submit" class="sz-btn">Thanh toán qua VNPay</button>
                         </form>
                     @else
@@ -81,7 +81,7 @@
                 @endif
             </div>
             <form method="post" action="{{ route('bookings.cancel', $datSan) }}" data-confirm="Bạn chắc chắn muốn hủy đơn đặt sân này?">
-                @csrf
+                <input type="hidden" name="_token" value="{{ csrf_token() }}">
                 <div class="sz-field">
                     <label for="ly_do_huy">Lý do hủy sân</label>
                     <textarea class="sz-textarea" id="ly_do_huy" name="ly_do_huy" rows="2" required minlength="5" maxlength="500"></textarea>
@@ -95,7 +95,7 @@
         <section class="sz-card">
             <h2 class="sz-section-title">Đánh giá sân sau khi sử dụng</h2>
             <form method="post" action="{{ route('bookings.review', $datSan) }}">
-                @csrf
+                <input type="hidden" name="_token" value="{{ csrf_token() }}">
                 <div class="sz-field">
                     <label for="so_sao">Số sao (1–5)</label>
                     <select class="sz-select" id="so_sao" name="so_sao" required>
