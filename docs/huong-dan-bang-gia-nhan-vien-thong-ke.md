@@ -35,7 +35,7 @@
 - **`/quan-tri` — Dashboard thống kê & biểu đồ:**
   - Hiển thị tổng quan số liệu doanh thu, lượt đặt sân và trực quan hóa dữ liệu thông qua biểu đồ `Chart.js` (`dashboard-charts.js`).
 - **`/quan-tri/khung-gio` — Quản lý khung giờ:**
-  - Thêm, sửa, xóa các khung giờ hoạt động của hệ thống sân.
+  - Thêm, sửa và bật/tắt trạng thái hoạt động của các khung giờ sân.
 - **`/quan-tri/bang-gia` — Quản lý bảng giá động:**
   - Thiết lập đơn giá theo từng loại sân và khung giờ (giờ thường, giờ cao điểm, cuối tuần...).
   - Khi cập nhật giá mới, hệ thống chỉ áp dụng cho các đơn đặt sau thời điểm sửa, không làm thay đổi giá của các đơn cũ.
