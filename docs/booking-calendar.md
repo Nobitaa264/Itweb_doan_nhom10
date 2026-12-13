@@ -107,7 +107,7 @@ Nếu yêu cầu đặt sân thất bại, giao dịch được hoàn tác
 | Phương thức | Endpoint | Chức năng |
 |---|---|---|
 | GET | /api/san/{id}/lich | Tra cứu lịch sân |
-| POST | /api/tinh-gia | Tính giá đặt sân |
+| GET | /api/tinh-gia | Tính giá đặt sân |
 | POST | /api/dat-san | Tạo đơn đặt sân |
 
 Các yêu cầu ghi dữ liệu cần kiểm tra quyền truy cập,
